@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.egg-info/
+
+# Runtime data (cloned repos + vector store)
+backend/data/repos/*
+!backend/data/repos/.gitkeep
+backend/data/chroma_db/*
+!backend/data/chroma_db/.gitkeep
+
+# Env
+.env
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
