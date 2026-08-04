@@ -1,3 +1,4 @@
 fastapi==0.141.1
 uvicorn[standard]==0.52.1
 GitPython==3.1.57
+langchain-text-splitters==1.1.2

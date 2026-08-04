@@ -17,9 +17,9 @@ Concepts to understand deeply enough to explain in an interview, organized by mi
 - [x] Handling large/binary files safely (extension allowlist + 1MB cap)
 
 ## M2 — Chunking
-- [ ] Why chunking is necessary for RAG (context window limits)
-- [ ] Fixed-size vs language-aware / AST-based chunking
-- [ ] Chunk overlap and why it matters
+- [x] Why chunking is necessary for RAG (embedding model's 256-token limit)
+- [x] Fixed-size vs language-aware / AST-based chunking
+- [x] Chunk overlap and why it matters
 
 ## M3 — Embeddings + ChromaDB
 - [ ] What embeddings are — vector space intuition
