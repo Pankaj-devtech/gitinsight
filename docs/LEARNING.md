@@ -46,8 +46,8 @@ Concepts to understand deeply enough to explain in an interview, organized by mi
 - [x] st.session_state for multi-turn chat + ingestion status across reruns
 
 ## M7 — Hardening
+- [x] Error handling patterns (friendly errors, distinct empty/failed/ready states, bounding worst-case work)
 - [ ] Logging & observability basics
-- [ ] Error handling patterns
 - [ ] Testing strategy (unit vs integration)
 
 ## M8 — Interview Prep

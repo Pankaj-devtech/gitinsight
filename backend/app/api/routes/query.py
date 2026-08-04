@@ -13,5 +13,12 @@ def query_repo(payload: QueryRequest) -> QueryResponse:
     if record is None or record["status"] != "ready":
         raise HTTPException(status_code=400, detail="Repo is not indexed and ready yet")
 
-    result = answer_question(payload.repo_id, payload.question)
+    try:
+        result = answer_question(payload.repo_id, payload.question)
+    except Exception as exc:
+        raise HTTPException(
+            status_code=503,
+            detail="Couldn't reach the language model. Make sure Ollama is running.",
+        ) from exc
+
     return QueryResponse(**result)

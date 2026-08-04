@@ -30,6 +30,12 @@ def upsert_chunks(repo_id: str, chunks: list[dict], embeddings: list[list[float]
     collection.upsert(ids=ids, embeddings=embeddings, documents=documents, metadatas=metadatas)
 
 
+def has_chunks(repo_id: str) -> bool:
+    collection = _get_collection()
+    result = collection.get(where={"repo_id": repo_id}, limit=1)
+    return len(result["ids"]) > 0
+
+
 def query(repo_id: str, query_embedding: list[float], top_k: int = 5) -> dict:
     collection = _get_collection()
     return collection.query(

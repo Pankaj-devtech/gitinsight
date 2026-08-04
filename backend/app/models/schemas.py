@@ -14,6 +14,7 @@ class StatusResponse(BaseModel):
     repo_id: str
     status: str
     error: str | None = None
+    note: str | None = None
 
 
 class QueryRequest(BaseModel):

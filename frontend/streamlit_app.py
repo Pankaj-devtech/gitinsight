@@ -1,3 +1,4 @@
+import requests
 import streamlit as st
 
 from utils.api_client import ask_question, get_status, ingest_repo
@@ -15,8 +16,26 @@ if "repo_status" not in st.session_state:
     st.session_state.repo_status = None
 if "status_error" not in st.session_state:
     st.session_state.status_error = None
+if "status_note" not in st.session_state:
+    st.session_state.status_note = None
+if "ingest_error" not in st.session_state:
+    st.session_state.ingest_error = None
 if "messages" not in st.session_state:
     st.session_state.messages = []
+
+
+def _error_message(exc: Exception) -> str:
+    if isinstance(exc, requests.HTTPError) and exc.response is not None:
+        try:
+            detail = exc.response.json().get("detail")
+            if detail:
+                return detail
+        except ValueError:
+            pass
+        return f"Backend error ({exc.response.status_code})."
+    if isinstance(exc, requests.RequestException):
+        return "Couldn't reach the GitInsight backend. Is it running?"
+    return "Something went wrong."
 
 EXAMPLE_QUESTIONS = [
     ("book_2", "What does this project do?"),
@@ -27,23 +46,41 @@ EXAMPLE_QUESTIONS = [
 
 
 def start_ingestion(repo_url: str) -> None:
-    result = ingest_repo(repo_url)
+    st.session_state.ingest_error = None
+    try:
+        result = ingest_repo(repo_url)
+    except Exception as exc:
+        st.session_state.ingest_error = _error_message(exc)
+        return
     st.session_state.repo_id = result["repo_id"]
     st.session_state.repo_status = result["status"]
+    st.session_state.status_note = None
     st.session_state.messages = []
 
 
 def refresh_status() -> None:
-    if st.session_state.repo_id:
+    if not st.session_state.repo_id:
+        return
+    try:
         info = get_status(st.session_state.repo_id)
-        st.session_state.repo_status = info["status"]
-        st.session_state.status_error = info.get("error")
+    except Exception as exc:
+        st.session_state.ingest_error = _error_message(exc)
+        return
+    st.session_state.repo_status = info["status"]
+    st.session_state.status_error = info.get("error")
+    st.session_state.status_note = info.get("note")
 
 
 def ask(question: str) -> None:
     st.session_state.messages.append({"role": "user", "content": question, "sources": None})
-    with st.spinner("Thinking..."):
-        result = ask_question(st.session_state.repo_id, question)
+    try:
+        with st.spinner("Thinking..."):
+            result = ask_question(st.session_state.repo_id, question)
+    except Exception as exc:
+        st.session_state.messages.append(
+            {"role": "assistant", "content": _error_message(exc), "sources": None}
+        )
+        return
     st.session_state.messages.append(
         {"role": "assistant", "content": result["answer"], "sources": result["sources"]}
     )
@@ -55,6 +92,13 @@ with st.sidebar:
     st.divider()
     if st.session_state.repo_status == "ready":
         st.success("Ready", icon=":material/check_circle:")
+        if st.session_state.status_note:
+            st.caption(st.session_state.status_note)
+    elif st.session_state.repo_status == "empty":
+        st.warning(
+            st.session_state.status_note or "No indexable files found.",
+            icon=":material/folder_off:",
+        )
     elif st.session_state.repo_status in ("pending", "indexing"):
         st.info("Indexing repository...", icon=":material/hourglass_top:")
     elif st.session_state.repo_status == "failed":
@@ -83,6 +127,9 @@ if st.session_state.repo_status != "ready":
                 start_ingestion(repo_url)
                 st.rerun()
         st.caption(":material/verified_user: We only access public repositories.")
+
+    if st.session_state.ingest_error:
+        st.error(st.session_state.ingest_error, icon=":material/error:")
 
     if st.session_state.repo_status in ("pending", "indexing"):
         st.info("Indexing in progress — this can take a few minutes for larger repos.")

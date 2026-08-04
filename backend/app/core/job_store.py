@@ -8,9 +8,11 @@ _lock = Lock()
 _statuses: dict[str, dict] = {}
 
 
-def set_status(repo_id: str, status: str, error: str | None = None) -> None:
+def set_status(
+    repo_id: str, status: str, error: str | None = None, note: str | None = None
+) -> None:
     with _lock:
-        _statuses[repo_id] = {"status": status, "error": error}
+        _statuses[repo_id] = {"status": status, "error": error, "note": note}
 
 
 def get_status(repo_id: str) -> dict | None:
