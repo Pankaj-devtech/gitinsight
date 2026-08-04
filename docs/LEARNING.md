@@ -47,8 +47,9 @@ Concepts to understand deeply enough to explain in an interview, organized by mi
 
 ## M7 — Hardening
 - [x] Error handling patterns (friendly errors, distinct empty/failed/ready states, bounding worst-case work)
-- [ ] Logging & observability basics
-- [ ] Testing strategy (unit vs integration)
+- [~] Logging & observability basics -- explained, deliberately out of scope for this project
+- [~] Testing strategy (unit vs integration) -- explained, deliberately out of scope for this project
+- [ ] Verify chunking on non-Python languages -- deferred to future scope (see below)
 
 ## M8 — Interview Prep
 - [ ] Explaining trade-offs made (chunking strategy, collection design, model size)
