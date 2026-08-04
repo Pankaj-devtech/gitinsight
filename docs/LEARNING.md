@@ -28,10 +28,10 @@ Concepts to understand deeply enough to explain in an interview, organized by mi
 - [x] ChromaDB collections, metadata filtering, similarity search
 
 ## M4 — RAG Core
-- [ ] Retrieval-Augmented Generation — why RAG over fine-tuning
-- [ ] LangChain retrievers & chains
-- [ ] Prompt engineering for grounded answers
-- [ ] Local LLM inference via Ollama — model size trade-offs (1B vs 3B)
+- [x] Retrieval-Augmented Generation — why RAG over fine-tuning
+- [x] LangChain prompt templates & LCEL chains (`prompt | llm`)
+- [x] Prompt engineering for grounded answers (anti-hallucination system prompt)
+- [x] Local LLM inference via Ollama — model size trade-offs (1B vs 3B)
 
 ## M5 — FastAPI Backend Wiring
 - [ ] Pydantic schemas & validation
