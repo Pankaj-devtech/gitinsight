@@ -1,2 +1,2 @@
-# Dependencies will be added incrementally as each milestone introduces them,
-# with an explanation of what each library does before it's added.
+streamlit==1.60.0
+requests==2.34.2

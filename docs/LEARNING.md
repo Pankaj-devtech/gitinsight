@@ -7,7 +7,7 @@ Concepts to understand deeply enough to explain in an interview, organized by mi
 - [ ] pip / requirements.txt — dependency management
 - [x] FastAPI basics — ASGI, routing, automatic OpenAPI docs
 - [x] Uvicorn — ASGI server, how it runs FastAPI
-- [ ] Streamlit basics — script-rerun execution model, session state
+- [x] Streamlit basics — script-rerun execution model, session state
 - [x] Ollama — local LLM runtime, model pulling/serving
 - [ ] GitPython — programmatic git operations
 
