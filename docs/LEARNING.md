@@ -34,9 +34,9 @@ Concepts to understand deeply enough to explain in an interview, organized by mi
 - [x] Local LLM inference via Ollama — model size trade-offs (1B vs 3B)
 
 ## M5 — FastAPI Backend Wiring
-- [ ] Pydantic schemas & validation
-- [ ] Background tasks / async patterns in FastAPI
-- [ ] REST API design principles
+- [x] Pydantic schemas & validation
+- [x] Background tasks / async patterns in FastAPI (thread pool, shared-state locking)
+- [x] REST API design principles (status codes, idempotent endpoints, polling)
 
 ## M6 — Streamlit Frontend
 - [ ] Building chat-style UIs in Streamlit
