@@ -15,6 +15,12 @@ def get_status(repo_id: str) -> dict:
     return resp.json()
 
 
+def delete_repo(repo_id: str) -> dict:
+    resp = requests.delete(f"{BASE_URL}/repos/{repo_id}", timeout=30)
+    resp.raise_for_status()
+    return resp.json()
+
+
 def ask_question(repo_id: str, question: str) -> dict:
     resp = requests.post(
         f"{BASE_URL}/query",

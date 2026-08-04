@@ -1,3 +1,7 @@
+import os
+import shutil
+import stat
+
 from fastapi import APIRouter, BackgroundTasks, HTTPException
 from git.exc import GitCommandError
 
@@ -6,7 +10,7 @@ from app.models.schemas import IngestRequest, IngestResponse, StatusResponse
 from app.services.chunking_service import chunk_file
 from app.services.embedding_service import embed_texts
 from app.services.repo_service import DATA_DIR, clone_repository, repo_id_for
-from app.services.vectorstore_service import has_chunks, upsert_chunks
+from app.services.vectorstore_service import delete_repo, has_chunks, upsert_chunks
 from app.utils.file_filters import iter_source_files
 
 router = APIRouter(prefix="/repos", tags=["repos"])
@@ -94,3 +98,20 @@ def get_ingest_status(repo_id: str) -> StatusResponse:
     if record is None:
         raise HTTPException(status_code=404, detail="Unknown repo_id")
     return StatusResponse(repo_id=repo_id, **record)
+
+
+def _force_remove(func, path, exc) -> None:
+    # Git marks packed object files read-only; shutil.rmtree can't delete
+    # those on Windows without clearing the attribute first.
+    os.chmod(path, stat.S_IWRITE)
+    func(path)
+
+
+@router.delete("/{repo_id}", response_model=IngestResponse)
+def delete_repo_endpoint(repo_id: str) -> IngestResponse:
+    dest = DATA_DIR / repo_id
+    if dest.exists():
+        shutil.rmtree(dest, onexc=_force_remove)
+    delete_repo(repo_id)
+    job_store.clear_status(repo_id)
+    return IngestResponse(repo_id=repo_id, status="deleted")

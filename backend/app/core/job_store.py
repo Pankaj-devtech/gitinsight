@@ -18,3 +18,8 @@ def set_status(
 def get_status(repo_id: str) -> dict | None:
     with _lock:
         return _statuses.get(repo_id)
+
+
+def clear_status(repo_id: str) -> None:
+    with _lock:
+        _statuses.pop(repo_id, None)

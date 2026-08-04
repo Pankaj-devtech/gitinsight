@@ -1,7 +1,7 @@
 import requests
 import streamlit as st
 
-from utils.api_client import ask_question, get_status, ingest_repo
+from utils.api_client import ask_question, delete_repo, get_status, ingest_repo
 
 st.set_page_config(page_title="GitInsight", page_icon=":material/travel_explore:", layout="centered")
 
@@ -71,6 +71,25 @@ def refresh_status() -> None:
     st.session_state.status_note = info.get("note")
 
 
+def reset_repo() -> None:
+    st.session_state.repo_id = None
+    st.session_state.repo_status = None
+    st.session_state.status_error = None
+    st.session_state.status_note = None
+    st.session_state.ingest_error = None
+    st.session_state.messages = []
+
+
+def remove_repo() -> None:
+    if st.session_state.repo_id:
+        try:
+            delete_repo(st.session_state.repo_id)
+        except Exception as exc:
+            st.session_state.ingest_error = _error_message(exc)
+            return
+    reset_repo()
+
+
 def ask(question: str) -> None:
     st.session_state.messages.append({"role": "user", "content": question, "sources": None})
     try:
@@ -105,6 +124,19 @@ with st.sidebar:
         st.error(f"Failed: {st.session_state.status_error}", icon=":material/error:")
     else:
         st.caption("No repository indexed yet.")
+
+    if st.session_state.repo_status is not None:
+        if st.button("Change repository", icon=":material/swap_horiz:", use_container_width=True):
+            reset_repo()
+            st.rerun()
+        if st.button(
+            "Delete this repo", icon=":material/delete_forever:", use_container_width=True
+        ):
+            remove_repo()
+            st.rerun()
+        if st.session_state.ingest_error:
+            st.error(st.session_state.ingest_error, icon=":material/error:")
+
     st.divider()
     st.caption(":material/bolt: Powered by Ollama + Llama 3.2")
 
