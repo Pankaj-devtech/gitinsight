@@ -9,12 +9,12 @@ Concepts to understand deeply enough to explain in an interview, organized by mi
 - [x] Uvicorn — ASGI server, how it runs FastAPI
 - [x] Streamlit basics — script-rerun execution model, session state
 - [x] Ollama — local LLM runtime, model pulling/serving
-- [ ] GitPython — programmatic git operations
+- [x] GitPython — programmatic git operations
 
 ## M1 — Repository Ingestion
-- [ ] Cloning repos programmatically vs shelling out to git
-- [ ] File tree walking & filtering strategies
-- [ ] Handling large/binary files safely
+- [x] Cloning repos programmatically vs shelling out to git
+- [x] File tree walking & filtering strategies
+- [x] Handling large/binary files safely (extension allowlist + 1MB cap)
 
 ## M2 — Chunking
 - [ ] Why chunking is necessary for RAG (context window limits)
