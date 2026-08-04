@@ -39,8 +39,11 @@ Concepts to understand deeply enough to explain in an interview, organized by mi
 - [x] REST API design principles (status codes, idempotent endpoints, polling)
 
 ## M6 — Streamlit Frontend
-- [ ] Building chat-style UIs in Streamlit
-- [ ] Calling a backend API from a frontend client
+- [x] Building chat-style UIs in Streamlit (st.chat_message, st.chat_input)
+- [x] Calling a backend API from a frontend client (requests-based api_client)
+- [x] Streamlit theming via config.toml (dark mode, accent color, no custom CSS needed)
+- [x] Material Symbols icons in widgets (`:material/name:` syntax)
+- [x] st.session_state for multi-turn chat + ingestion status across reruns
 
 ## M7 — Hardening
 - [ ] Logging & observability basics
