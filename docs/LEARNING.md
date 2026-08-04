@@ -22,10 +22,10 @@ Concepts to understand deeply enough to explain in an interview, organized by mi
 - [x] Chunk overlap and why it matters
 
 ## M3 — Embeddings + ChromaDB
-- [ ] What embeddings are — vector space intuition
-- [ ] Sentence-Transformers / all-MiniLM-L6-v2 — architecture basics
-- [ ] Vector databases vs traditional databases
-- [ ] ChromaDB collections, metadata filtering, similarity search
+- [x] What embeddings are — vector space intuition
+- [x] Sentence-Transformers / all-MiniLM-L6-v2 — architecture basics
+- [x] Vector databases vs traditional databases
+- [x] ChromaDB collections, metadata filtering, similarity search
 
 ## M4 — RAG Core
 - [ ] Retrieval-Augmented Generation — why RAG over fine-tuning
