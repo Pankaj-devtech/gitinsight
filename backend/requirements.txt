@@ -1,2 +1,2 @@
-# Dependencies will be added incrementally as each milestone introduces them,
-# with an explanation of what each library does before it's added.
+fastapi==0.141.1
+uvicorn[standard]==0.52.1

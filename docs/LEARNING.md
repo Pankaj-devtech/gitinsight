@@ -1,0 +1,52 @@
+# GitInsight — Learning Tracker
+
+Concepts to understand deeply enough to explain in an interview, organized by milestone. Checked off once explained + built, not just installed.
+
+## M0 — Environment & Tooling
+- [x] Python virtual environments — dependency isolation, reproducibility
+- [ ] pip / requirements.txt — dependency management
+- [x] FastAPI basics — ASGI, routing, automatic OpenAPI docs
+- [x] Uvicorn — ASGI server, how it runs FastAPI
+- [ ] Streamlit basics — script-rerun execution model, session state
+- [x] Ollama — local LLM runtime, model pulling/serving
+- [ ] GitPython — programmatic git operations
+
+## M1 — Repository Ingestion
+- [ ] Cloning repos programmatically vs shelling out to git
+- [ ] File tree walking & filtering strategies
+- [ ] Handling large/binary files safely
+
+## M2 — Chunking
+- [ ] Why chunking is necessary for RAG (context window limits)
+- [ ] Fixed-size vs language-aware / AST-based chunking
+- [ ] Chunk overlap and why it matters
+
+## M3 — Embeddings + ChromaDB
+- [ ] What embeddings are — vector space intuition
+- [ ] Sentence-Transformers / all-MiniLM-L6-v2 — architecture basics
+- [ ] Vector databases vs traditional databases
+- [ ] ChromaDB collections, metadata filtering, similarity search
+
+## M4 — RAG Core
+- [ ] Retrieval-Augmented Generation — why RAG over fine-tuning
+- [ ] LangChain retrievers & chains
+- [ ] Prompt engineering for grounded answers
+- [ ] Local LLM inference via Ollama — model size trade-offs (1B vs 3B)
+
+## M5 — FastAPI Backend Wiring
+- [ ] Pydantic schemas & validation
+- [ ] Background tasks / async patterns in FastAPI
+- [ ] REST API design principles
+
+## M6 — Streamlit Frontend
+- [ ] Building chat-style UIs in Streamlit
+- [ ] Calling a backend API from a frontend client
+
+## M7 — Hardening
+- [ ] Logging & observability basics
+- [ ] Error handling patterns
+- [ ] Testing strategy (unit vs integration)
+
+## M8 — Interview Prep
+- [ ] Explaining trade-offs made (chunking strategy, collection design, model size)
+- [ ] System-design framing of the whole project
