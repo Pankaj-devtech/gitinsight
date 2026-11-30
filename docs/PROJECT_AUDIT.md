@@ -14,7 +14,7 @@ the target state. Anything not inspected is not claimed here.
 ```
 .gitignore
 README.md
-docs/architecture.md
+docs/ARCHITECTURE.md
 backend/requirements.txt
 backend/app/main.py
 backend/app/__init__.py
@@ -136,7 +136,7 @@ No secrets were found in tracked files. `.env` was already gitignored.
 - Dense-only retrieval; no sparse/lexical path for symbol names, imports or config keys.
 - Chroma client/collection initialization is unsynchronized global state.
 - Delete uses `shutil.rmtree(..., onexc=...)` (Python 3.12-only API) and Windows-specific chmod logic.
-- `docs/architecture.md` lists `GET /repos` which does not exist.
+- `docs/ARCHITECTURE.md` lists `GET /repos` which does not exist.
 - README claims a local LLM and says implementation is "in progress", contradicting the working
   ingest/query flow.
 

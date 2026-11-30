@@ -40,7 +40,7 @@ Streamlit UI  ──HTTPS/JSON──►  FastAPI backend  ──►  Neon Postgr
                                     └── GitHub API (PR review)
 ```
 
-See `docs/architecture.md` for module-level detail and `docs/SESSION_LIFECYCLE.md` for the state
+See `docs/ARCHITECTURE.md` for module-level detail and `docs/SESSION_LIFECYCLE.md` for the state
 machine.
 
 ## Quick start
@@ -151,7 +151,7 @@ stored in PostgreSQL. Details and the threat model: `docs/SECURITY.md`.
 
 - `docs/PROJECT_AUDIT.md` - what the v1 codebase did well and what had to change
 - `docs/IMPLEMENTATION_PLAN.md` - phased plan
-- `docs/architecture.md` - system and module design
+- `docs/ARCHITECTURE.md` - system and module design
 - `docs/DEPLOYMENT.md` - free-tier deployment
 - `docs/ENVIRONMENT_VARIABLES.md` - complete configuration reference
 - `docs/SECURITY.md` - threat model and controls
