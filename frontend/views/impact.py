@@ -146,7 +146,7 @@ def _render_result(result: dict) -> None:
         else:
             st.warning(
                 "No related tests were detected by path or symbol-name heuristics.",
-                icon=":material/testing:",
+                icon=":material/science:",
             )
 
     excerpt = ((result.get("commit") or {}).get("diff_excerpt") or "").strip()
