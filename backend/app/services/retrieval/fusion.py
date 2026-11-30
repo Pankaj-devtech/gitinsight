@@ -67,7 +67,8 @@ class CrossEncoderReranker:
         pairs = [(query, chunks[index].content[:2000]) for index, _ in candidates]
         scores = model.predict(pairs, batch_size=self.batch_size, show_progress_bar=False)
         reranked = [
-            (index, float(score)) for (index, _), score in zip(candidates, scores)
+            (index, float(score))
+            for (index, _), score in zip(candidates, scores, strict=False)
         ]
         reranked.sort(key=lambda item: (-item[1], item[0]))
         return reranked[:top_k]

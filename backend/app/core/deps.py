@@ -86,11 +86,6 @@ def get_owned_session(
     now = utcnow()
     if repo_session.status == SessionStatus.EXPIRED:
         raise SessionExpiredError("This repository session has expired. Start a new analysis.")
-    if repo_session.status == SessionStatus.FAILED:
-        raise ConflictError(
-            repo_session.error or "This repository session failed to index. Start a new one.",
-            code="session_failed",
-        )
     if now >= repo_session.expires_at or now >= repo_session.max_expires_at:
         from app.services.sessions.manager import expire_session
 
@@ -117,6 +112,11 @@ def _inactivity_delta():
 
 
 def require_ready(repo_session: RepoSession) -> RepoSession:
+    if repo_session.status == SessionStatus.FAILED:
+        raise ConflictError(
+            repo_session.error or "This repository session failed to index. Start a new one.",
+            code="session_failed",
+        )
     if repo_session.status != SessionStatus.READY:
         raise ConflictError(
             f"Repository is not ready yet (status: {repo_session.status}).",

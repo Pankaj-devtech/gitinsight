@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import logging
 import os
+import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -28,6 +29,7 @@ class CloneTimeout(Exception):
 
 
 def _git_env() -> dict[str, str]:
+    settings = get_settings()
     env = os.environ.copy()
     env.update(
         {
@@ -37,27 +39,39 @@ def _git_env() -> dict[str, str]:
             "GIT_CONFIG_NOSYSTEM": "1",
         }
     )
+    # GitPython rejects "--config" in multi_options (UnsafeOptionError), so low-speed
+    # guard rails are injected through git's GIT_CONFIG_* environment interface instead.
+    env["GIT_CONFIG_COUNT"] = "2"
+    env["GIT_CONFIG_KEY_0"] = "http.lowSpeedLimit"
+    env["GIT_CONFIG_VALUE_0"] = "1000"
+    env["GIT_CONFIG_KEY_1"] = "http.lowSpeedTime"
+    env["GIT_CONFIG_VALUE_1"] = "30"
     return env
+
+
+def _friendly_stderr(stderr: str) -> str:
+    lowered = (stderr or "").lower()
+    if "not found" in lowered or "repository not found" in lowered:
+        return (
+            "Repository not found. Check the URL; GitInsight only supports public "
+            "GitHub repositories."
+        )
+    if "remote branch" in lowered and "not found" in lowered:
+        return "The selected branch does not exist in this repository."
+    if "could not resolve host" in lowered or "unable to access" in lowered:
+        return "Network error while cloning from GitHub. Try again shortly."
+    if "authentication" in lowered or "prompt" in lowered or "403" in lowered:
+        return "This repository requires authentication or is private."
+    if "rpc failed" in lowered or "early eof" in lowered or "timed out" in lowered:
+        return "The clone failed or timed out. The repository may be too large."
+    if "too large" in lowered or "exceeds" in lowered:
+        return "The repository is too large for the free processing limits."
+    return "Could not clone the repository. Check the URL and try again."
 
 
 def _friendly_clone_error(exc: Exception) -> str:
     if isinstance(exc, GitCommandError):
-        stderr = (exc.stderr or "").lower()
-        if "not found" in stderr or "repository not found" in stderr:
-            return (
-                "Repository not found. Check the URL; GitInsight only supports public "
-                "GitHub repositories."
-            )
-        if "remote branch" in stderr and "not found" in stderr:
-            return "The selected branch does not exist in this repository."
-        if "could not resolve host" in stderr or "unable to access" in stderr:
-            return "Network error while cloning from GitHub. Try again shortly."
-        if "authentication" in stderr or "prompt" in stderr or "403" in stderr:
-            return "This repository requires authentication or is private."
-        if "rpc failed" in stderr or "early eof" in stderr or "timed out" in stderr:
-            return "The clone failed or timed out. The repository may be too large."
-        if "too large" in stderr or "exceeds" in stderr:
-            return "The repository is too large for the free processing limits."
+        return _friendly_stderr(exc.stderr or "")
     if isinstance(exc, CloneTimeout):
         return "Cloning took too long and was cancelled. Try a smaller repository."
     return "Could not clone the repository. Check the URL and try again."
@@ -98,6 +112,54 @@ class CloneResult:
     metadata: dict | None
 
 
+def _clone_with_timeout(
+    ref: RepoRef,
+    destination: Path,
+    branch: str | None,
+    timeout_seconds: int,
+    depth: int,
+) -> None:
+    """Clone with a portable hard timeout.
+
+    GitPython's ``kill_after_timeout`` is unsupported on Windows, so the clone runs through
+    ``subprocess`` with an argv list (never a shell) and an explicit timeout.
+    """
+    args = [
+        "git",
+        "clone",
+        "--depth",
+        str(depth),
+        "--single-branch",
+        "--no-tags",
+        "--no-recurse-submodules",
+    ]
+    if branch:
+        args.extend(["--branch", branch])
+    args.extend(["--", ref.canonical_url, str(destination)])
+    try:
+        completed = subprocess.run(  # noqa: S603 - fixed argv, no shell, no repo code
+            args,
+            env=_git_env(),
+            capture_output=True,
+            text=True,
+            timeout=timeout_seconds,
+            check=False,
+        )
+    except subprocess.TimeoutExpired as exc:
+        raise RepositoryError(
+            _friendly_clone_error(CloneTimeout()), code="clone_timeout"
+        ) from exc
+    except OSError as exc:
+        raise RepositoryError(
+            "Git is not available on the server.", code="clone_failed"
+        ) from exc
+
+    if completed.returncode != 0:
+        stderr = completed.stderr or completed.stdout or ""
+        logger.warning("clone failed for %s: %s", ref.slug, stderr[:500])
+        raise RepositoryError(_friendly_stderr(stderr), code="clone_failed")
+
+
 def clone_repository(
     ref: RepoRef,
     destination: Path,
@@ -109,28 +171,13 @@ def clone_repository(
     metadata = preflight_repository(ref) if preflight else None
     destination.parent.mkdir(parents=True, exist_ok=True)
 
-    kwargs = {
-        "depth": 1,
-        "single_branch": True,
-        "kill_after_timeout": settings.clone_timeout_seconds,
-        "env": _git_env(),
-        "multi_options": [
-            "--no-tags",
-            "--no-recurse-submodules",
-            "--config", "http.lowSpeedLimit=1000",
-            "--config", "http.lowSpeedTime=30",
-        ],
-    }
-    if branch:
-        kwargs["branch"] = branch
-
-    try:
-        Repo.clone_from(ref.canonical_url, str(destination), **kwargs)
-    except Exception as exc:
-        logger.warning("clone failed for %s: %s", ref.slug, type(exc).__name__)
-        if "timed out" in str(exc).lower() or "timeout" in str(exc).lower():
-            raise RepositoryError(_friendly_clone_error(CloneTimeout()), code="clone_timeout") from exc
-        raise RepositoryError(_friendly_clone_error(exc), code="clone_failed") from exc
+    _clone_with_timeout(
+        ref,
+        destination,
+        branch,
+        settings.clone_timeout_seconds,
+        settings.clone_depth,
+    )
 
     try:
         repo = Repo(destination)

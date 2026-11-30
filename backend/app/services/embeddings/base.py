@@ -63,7 +63,7 @@ class HashingEmbedder(Embedder):
                 for gram in (token[:4], token[-4:]):
                     g_index, g_sign = self._feature_index(f"sub:{gram}")
                     vector[g_index] += g_sign * weight * 0.35
-        for left, right in zip(tokens, tokens[1:]):
+        for left, right in zip(tokens, tokens[1:], strict=False):
             b_index, b_sign = self._feature_index(f"bi:{left}::{right}")
             vector[b_index] += b_sign * 0.5
         norm = float(np.linalg.norm(vector))

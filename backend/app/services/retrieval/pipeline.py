@@ -75,7 +75,9 @@ def assemble_context(
         chunk = chunks[index]
         if per_file.get(chunk.file_path, 0) >= max_per_file:
             continue
-        digest = hashlib.sha1(chunk.content.encode("utf-8", "ignore")).hexdigest()
+        digest = hashlib.sha1(
+            chunk.content.encode("utf-8", "ignore"), usedforsecurity=False
+        ).hexdigest()
         if digest in seen_content:
             continue
         seen_content.add(digest)

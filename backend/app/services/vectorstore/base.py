@@ -94,7 +94,7 @@ class ChromaVectorIndex(VectorIndex):
         ids = result.get("ids", [[]])[0]
         distances = result.get("distances", [[]])[0]
         matches: list[tuple[int, float]] = []
-        for chunk_id, distance in zip(ids, distances):
+        for chunk_id, distance in zip(ids, distances, strict=False):
             index = self._id_to_index.get(chunk_id)
             if index is not None:
                 matches.append((index, 1.0 - float(distance)))

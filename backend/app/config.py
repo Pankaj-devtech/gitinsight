@@ -74,6 +74,7 @@ class Settings(BaseSettings):
     max_file_size_kb: int = Field(default=512, ge=16, le=4096)
     max_total_index_bytes: int = Field(default=6 * 1024 * 1024, ge=1024)
     clone_timeout_seconds: int = Field(default=150, ge=10, le=1800)
+    clone_depth: int = Field(default=20, ge=1, le=100)
     index_timeout_seconds: int = Field(default=900, ge=30, le=3600)
     max_diff_bytes: int = Field(default=400_000, ge=10_000)
 

@@ -41,7 +41,7 @@ class Chunk:
 
 def _chunk_id(session_id: str, path: str, qualname: str, start: int, part: int) -> str:
     raw = f"{session_id}|{path}|{qualname}|{start}|{part}".encode()
-    return hashlib.sha1(raw).hexdigest()[:20]
+    return hashlib.sha1(raw, usedforsecurity=False).hexdigest()[:20]
 
 
 def _header(file: ParsedFile, symbol: Symbol | None) -> str:
