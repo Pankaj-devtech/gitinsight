@@ -1,20 +1,60 @@
 # Python
 __pycache__/
-*.pyc
+*.py[cod]
+*.egg-info/
 .venv/
 venv/
-*.egg-info/
+env/
+build/
+dist/
+*.egg
 
-# Runtime data (cloned repos + vector store)
-backend/data/repos/*
-!backend/data/repos/.gitkeep
-backend/data/chroma_db/*
-!backend/data/chroma_db/.gitkeep
+# Tests / tooling caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+.bandit/
 
-# Env
+# Runtime data (never commit cloned repositories, indexes or databases)
+backend/data/
+data/
+*.db
+*.sqlite
+*.sqlite3
+*.db-wal
+*.db-shm
+chroma_db/
+chromadb/
+
+# Temporary session workspaces (if configured inside the project)
+sessions/
+tmp/
+temp/
+
+# Env & secrets
 .env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets.toml
+.streamlit/secrets.toml
+
+# Logs
+*.log
+logs/
 
 # OS / editor
 .DS_Store
+Thumbs.db
 .idea/
 .vscode/
+
+# Node (legacy artifacts only; the v2 frontend is Python/Streamlit)
+node_modules/

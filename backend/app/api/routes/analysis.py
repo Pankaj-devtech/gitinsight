@@ -76,7 +76,7 @@ def comment_on_pull_request(
     db: Session = Depends(get_db),
 ) -> dict:
     settings = get_settings()
-    if not settings.allow_pr_comment_posting:
+    if not settings.github_token or not settings.allow_pr_comment_posting:
         raise ConflictError(
             "PR comment posting is disabled on this deployment.",
             code="posting_disabled",
@@ -85,6 +85,7 @@ def comment_on_pull_request(
         raise ConflictError(
             "Comment posting must be explicitly confirmed.", code="confirmation_required"
         )
+    require_ready(repo_session)
     pr_number = validate_pr_number(number)
     index = load_index(db, repo_session)
     ref = RepoRef(

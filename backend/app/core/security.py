@@ -12,7 +12,7 @@ from argon2 import PasswordHasher
 from argon2.exceptions import InvalidHashError, VerifyMismatchError
 
 from app.config import get_settings
-from app.core.errors import AuthError
+from app.core.errors import AuthError, ValidationError
 
 logger = logging.getLogger("gitinsight.security")
 
@@ -76,15 +76,17 @@ def decode_access_token(token: str) -> dict[str, Any]:
 
 def validate_password_strength(password: str, min_length: int) -> None:
     if len(password) < min_length:
-        raise AuthError(
+        raise ValidationError(
             f"Password must be at least {min_length} characters long.", code="weak_password"
         )
     if len(password) > 256:
-        raise AuthError("Password is too long (max 256 characters).", code="weak_password")
+        raise ValidationError("Password is too long (max 256 characters).", code="weak_password")
     if password.strip() != password:
-        raise AuthError("Password must not start or end with whitespace.", code="weak_password")
+        raise ValidationError(
+            "Password must not start or end with whitespace.", code="weak_password"
+        )
     if password.isdigit() or password.isalpha():
-        raise AuthError(
+        raise ValidationError(
             "Password must contain more than one character class (letters and digits/symbols).",
             code="weak_password",
         )

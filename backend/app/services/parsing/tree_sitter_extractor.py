@@ -7,6 +7,7 @@ remains the default for reliability; both produce the same data model.
 from __future__ import annotations
 
 import ast
+import inspect
 import re
 
 from app.services.parsing.ast_extractor import module_name_for
@@ -54,11 +55,18 @@ def _child(node: Node, field: str):  # type: ignore[valid-type]
 
 
 def _docstring(node: Node) -> str:  # type: ignore[valid-type]
-    body = _child(node, "body")
-    if body is None or not body.children:
-        return ""
-    first = body.children[0]
-    if first.type != "expression_statement" or not first.children:
+    if node.type == "module":
+        candidates = list(node.children)
+    else:
+        body = _child(node, "body")
+        candidates = list(body.children) if body is not None else []
+    first = None
+    for child in candidates:
+        if child.type == "comment":
+            continue
+        first = child
+        break
+    if first is None or first.type != "expression_statement" or not first.children:
         return ""
     expression = first.children[0]
     if expression.type != "string":
@@ -67,7 +75,7 @@ def _docstring(node: Node) -> str:  # type: ignore[valid-type]
     try:
         value = ast.literal_eval(raw)
         if isinstance(value, str):
-            return value.strip()
+            return inspect.cleandoc(value)
     except Exception:
         pass
     return re.sub(r"^[rRbBuUfF]{0,2}('''|\"\"\"|'|\")|('''|\"\"\"|'|\")$", "", raw).strip()
