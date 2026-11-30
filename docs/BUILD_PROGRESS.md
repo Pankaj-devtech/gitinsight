@@ -43,7 +43,7 @@ graph 57 nodes/92 edges) and `psf/requests` for a real public PR review.
 | 16 - Deployment | done (config) | `render.yaml`, Dockerfile, Streamlit Cloud instructions, env reference |
 | 17 - CI/CD | done | GitHub Actions runs backend/frontend tests, lint, Bandit and the RAG baseline |
 | 18 - Documentation | done | README plus audit, plan, architecture, deployment, env, security, lifecycle, API, RAG, progress |
-| 19 - GitHub | in progress | Branch `gitinsight-v2`, milestone commits, push without force |
+| 19 - GitHub | done | `gitinsight-v2` branch pushed without force; `master` left untouched at `origin/master` |
 
 ## Implemented surface
 
