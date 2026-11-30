@@ -49,6 +49,7 @@ class Settings(BaseSettings):
 
     # --- CORS / HTTP -------------------------------------------------------
     cors_origins: str = "http://localhost:8501,http://127.0.0.1:8501"
+    allowed_hosts: str = "*"
     max_request_bytes: int = Field(default=1_048_576, ge=1024)
     docs_enabled: bool = True
 
@@ -62,6 +63,7 @@ class Settings(BaseSettings):
     sessions_root: str | None = None
     session_inactivity_minutes: int = Field(default=30, ge=1, le=1440)
     session_max_lifetime_minutes: int = Field(default=120, ge=5, le=2880)
+    max_active_sessions_per_user: int = Field(default=2, ge=1, le=10)
     cleanup_interval_seconds: int = Field(default=60, ge=10, le=3600)
     cleanup_on_startup: bool = True
     cleanup_on_shutdown: bool = True
@@ -132,6 +134,10 @@ class Settings(BaseSettings):
     @property
     def cors_origin_list(self) -> list[str]:
         return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
+
+    @property
+    def allowed_host_list(self) -> list[str]:
+        return [host.strip() for host in self.allowed_hosts.split(",") if host.strip()]
 
     @property
     def resolved_sessions_root(self) -> Path:

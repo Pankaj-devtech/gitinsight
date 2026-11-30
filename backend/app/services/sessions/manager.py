@@ -114,6 +114,9 @@ def expire_session(
     commit: bool = True,
 ) -> bool:
     """Purge artifacts and mark a session expired. Safe to call repeatedly."""
+    from app.services.jobs.runner import job_runner
+
+    job_runner.cancel(repo_session.id)
     cleaned = purge_workspace(repo_session.id)
     if repo_session.status != SessionStatus.EXPIRED:
         repo_session.status = SessionStatus.EXPIRED
