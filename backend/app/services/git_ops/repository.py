@@ -1,7 +1,7 @@
 """Git operations: clone, commit listing and diff extraction.
 
 GitPython is invoked with an argv list (no shell), terminal prompts disabled, a hard timeout,
-depth 1 and no submodules. Repository code is never executed.
+a bounded shallow clone (`CLONE_DEPTH`) and no submodules. Repository code is never executed.
 """
 
 from __future__ import annotations
@@ -29,7 +29,6 @@ class CloneTimeout(Exception):
 
 
 def _git_env() -> dict[str, str]:
-    settings = get_settings()
     env = os.environ.copy()
     env.update(
         {
