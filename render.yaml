@@ -1,0 +1,50 @@
+# Render Blueprint for the GitInsight backend (free plan).
+# The frontend is deployed separately on Streamlit Community Cloud.
+#
+# After creating the service, set DATABASE_URL (Neon) and CORS_ORIGINS in the Render dashboard.
+# JWT_SECRET_KEY is generated automatically on first deploy.
+services:
+  - type: web
+    name: gitinsight-api
+    runtime: python
+    plan: free
+    region: oregon
+    rootDir: backend
+    buildCommand: pip install --upgrade pip && pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/v1/system/health
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.10
+      - key: ENVIRONMENT
+        value: production
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: AUTO_CREATE_TABLES
+        value: "false"
+      - key: CORS_ORIGINS
+        sync: false
+      - key: ALLOWED_HOSTS
+        value: ".onrender.com"
+      - key: DOCS_ENABLED
+        value: "false"
+      # Lite profile: fits the 512 MB free instance. No model downloads, no Chroma.
+      - key: EMBEDDING_BACKEND
+        value: hashing
+      - key: VECTOR_STORE
+        value: numpy
+      - key: RERANK_ENABLED
+        value: "false"
+      - key: LLM_PROVIDER
+        value: auto
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GITHUB_TOKEN
+        sync: false
+      - key: ALLOW_PR_COMMENT_POSTING
+        value: "false"
+      - key: TMPDIR
+        value: /tmp
