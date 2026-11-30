@@ -22,11 +22,11 @@ backend/
     logging_config.py       structured logging + request IDs
     db/                     engine, session, declarative models
     core/                   security, deps, errors, rate limiting
-    api/routes/             auth, sessions, chat, explorer, impact, health, prs, system
-    schemas/                Pydantic request/response models
+    api/routes/             auth, sessions, chat, explorer, analysis, system
+    models/                 Pydantic request/response models
     services/
       security/             URL validation, safe filesystem
-      git_ops/              clone/branch/commit/diff
+      git_ops/              clone/branch/commit/diff + GitHub API
       parsing/              Python AST + tree-sitter extractors, language registry
       indexing/             file scanning, symbol-aware chunking, pipeline
       embeddings/           provider interface, sentence-transformers, hashing
@@ -38,17 +38,18 @@ backend/
       sessions/             workspace lifecycle, registry, cleanup
       jobs/                 bounded background runner
   alembic/                  migrations
+  evaluation/               offline retrieval benchmark + query set
   tests/                    unit + integration + API tests
 frontend/
-  app.py                    router + auth gate
-  pages/                    streamlit page modules
-  components/               reusable UI pieces
-  utils/                    API client, session helpers, formatting
+  streamlit_app.py          app shell, auth gate, navigation
+  utils/                    typed API client, state, theme/components
+  views/                    dashboard, explorer, chat, impact, health, PR review
+  tests/                    AppTest UI tests
 docs/
-eval/
-docker/
 .github/workflows/
+render.yaml
 ```
+
 
 ## Phases
 
@@ -73,8 +74,8 @@ docker/
 ### Phase 3 — Temporary repository sessions
 - GitHub-only URL validation (https, exact host, owner/repo syntax, no credentials).
 - Per-session workspace `<tmp>/gitinsight/sessions/<uuid>/repo`; UUID session IDs generated server-side.
-- Clone with timeout, depth 1, branch, no terminal prompts; preflight size check via GitHub API;
-  post-clone size/file caps; symlink-safe scanning.
+- Clone with timeout, shallow depth (`CLONE_DEPTH`, default 20), branch, no terminal prompts;
+  preflight size check via GitHub API; post-clone size/file caps; symlink-safe scanning.
 - DB-backed session records with status/progress/timestamps/expiry.
 - Inactivity timeout (30 min default) + absolute lifetime (2 h default), enforced in backend.
 - Manual termination, startup orphan cleanup, periodic expiry task, idempotent safe deletion.
@@ -153,10 +154,12 @@ docker/
 - Target: meaningful coverage of core logic, not vanity numbers.
 
 ### Phase 14 — RAG evaluation
-- 50-question benchmark over a controlled fixture repository with gold file/symbol labels.
-- Compare BM25, dense (hashing + optional ST), hybrid, hybrid+rerank.
-- Report Recall@5/@10, MRR, latency; save JSON/markdown under `eval/results/`.
-- Document methodology and actual measured numbers only.
+- Reproducible offline benchmark over this repository's real `backend/app` corpus with 24
+  ground-truth questions (`backend/evaluation/queries.json`).
+- Compare dense (hashing), BM25, hybrid RRF and hybrid+lexical rerank; report hit@1/5/8, MRR,
+  misses, citation accuracy, index time and retrieval latency.
+- Run with no network and no LLM; save the raw JSON under `docs/rag_eval_results.json` and document
+  methodology plus limitations. A larger multi-corpus set remains future work.
 
 ### Phase 15 — Performance
 - Size/file/time limits, batched embeddings, lazy model loading, per-session index registry with caps,
@@ -170,7 +173,8 @@ docker/
 - Make clear what the user must create (accounts/keys) and what has been verified.
 
 ### Phase 17 — CI/CD
-- GitHub Actions: lint (ruff), tests (pytest), import smoke test, frontend syntax check, Docker build check.
+- GitHub Actions: backend lint (ruff), Bandit, pytest (including the RAG baseline), frontend lint and
+  AppTest suite, plus a backend Docker image build check.
 - No secrets required.
 
 ### Phase 18 — Documentation

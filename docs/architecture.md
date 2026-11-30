@@ -76,7 +76,7 @@ No table stores source code, code chunks, embeddings, chat messages or LLM promp
 ```
 POST /sessions {repo_url, branch?}
   → validate GitHub URL → create DB row (pending) → submit job
-  → job: clone (timeout, depth=1) → scan → parse → chunk → embed → build BM25/graph/index
+  → job: clone (timeout, depth=CLONE_DEPTH) → scan → parse → chunk → embed → build BM25/graph/index
   → status ready, stats, progress 100
 
 Any authenticated request on the session:
@@ -138,11 +138,14 @@ question
 
 - **RRF:** `score = Σ 1/(k + rank)` (k=60), deterministic tie-breaking.
 - **Reranker:** optional `CrossEncoderReranker` (`ms-marco-MiniLM-L-6-v2` by default), disabled on
-  constrained hosts; falls back to fused order when unavailable.
+  constrained hosts; when `sentence-transformers` is unavailable it falls back to a lexical overlap
+  reranker that is explicitly labelled as a heuristic, not a cross-encoder.
 - **Context:** numbered `[C1]…` blocks with file/symbol/lines, hard character/token budget, duplicate
   suppression, and dependency-neighbour expansion.
 - **Citations:** constructed server-side from retrieved chunk metadata (never trusted from the model);
   the model is instructed to cite `[C#]` markers only.
+- **Measured quality:** see `docs/RAG_EVALUATION.md` (reproducible offline benchmark, raw results in
+  `docs/rag_eval_results.json`).
 
 ## 7. LLM provider abstraction
 
@@ -189,7 +192,7 @@ in code/comments, and retrieved context is capped. The model has no tools and ca
 | Auth | Argon2id, JWT HS256 with `exp`, `iat`, `token_version`; logout invalidates tokens |
 | Authorization | Every session-scoped route resolves the session by `(id, user_id)`; 404 on mismatch |
 | Input | Pydantic models, length limits, GitHub-only URL allowlist, strict branch/commit/PR validation |
-| Git | No shell interpolation (GitPython argv), no terminal prompts, timeout, depth 1, size preflight |
+| Git | No shell interpolation (GitPython argv), no terminal prompts, timeout, bounded shallow depth (`CLONE_DEPTH`), size preflight |
 | Filesystem | UUID directories under a fixed root, realpath containment checks, no symlink traversal |
 | Execution | Repository code is never executed; static tools parse only |
 | LLM | Untrusted-context delimiters, no tools, capped context, no generated-code execution |
