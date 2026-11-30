@@ -10,18 +10,15 @@ from __future__ import annotations
 import hashlib
 import logging
 import math
-import re
 import threading
 from collections import Counter
 
 import numpy as np
 
 from app.config import get_settings
+from app.services.tokenization import tokenize_for_embedding
 
 logger = logging.getLogger("gitinsight.embeddings")
-
-_TOKEN_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_]*|\d+(?:\.\d+)?")
-_CAMEL_RE = re.compile(r"(?<=[a-z0-9])(?=[A-Z])")
 
 
 class Embedder:
@@ -33,16 +30,6 @@ class Embedder:
 
     def embed_one(self, text: str) -> np.ndarray:
         return self.embed([text])[0]
-
-
-def tokenize_for_embedding(text: str) -> list[str]:
-    tokens: list[str] = []
-    for raw in _TOKEN_RE.findall(text):
-        parts = [raw.lower()]
-        parts.extend(part.lower() for part in _CAMEL_RE.split(raw) if part)
-        parts.extend(part for part in raw.lower().split("_") if part)
-        tokens.extend(parts)
-    return tokens
 
 
 class HashingEmbedder(Embedder):

@@ -3,34 +3,9 @@
 from __future__ import annotations
 
 import math
-import re
 from collections import Counter
 
-_TOKEN_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_]*|\d+(?:\.\d+)?")
-_CAMEL_RE = re.compile(r"(?<=[a-z0-9])(?=[A-Z])")
-_SPLIT_RE = re.compile(r"[_./\\\-:]+")
-
-STOPWORDS = {
-    "the", "a", "an", "and", "or", "of", "to", "in", "is", "are", "was", "were", "for", "on",
-    "with", "as", "at", "by", "from", "this", "that", "these", "those", "it", "its", "be",
-    "been", "being", "do", "does", "did", "how", "what", "where", "when", "which", "who",
-    "why", "can", "could", "should", "would", "will", "there", "their", "has", "have", "had",
-}
-
-
-def tokenize_code(text: str) -> list[str]:
-    tokens: list[str] = []
-    for raw in _TOKEN_RE.findall(text):
-        lowered = raw.lower()
-        tokens.append(lowered)
-        for part in _CAMEL_RE.split(raw):
-            part = part.lower()
-            if part and part != lowered:
-                tokens.append(part)
-        for part in _SPLIT_RE.split(lowered):
-            if part and part != lowered:
-                tokens.append(part)
-    return [token for token in tokens if len(token) >= 2 and token not in STOPWORDS]
+from app.services.tokenization import STOPWORDS, tokenize_code  # noqa: F401 (re-export)
 
 
 class BM25Index:
