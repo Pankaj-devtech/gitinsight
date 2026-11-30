@@ -1,0 +1,125 @@
+{
+  "description": "Retrieval evaluation queries with ground-truth file paths, relative to the corpus root (backend/app).",
+  "queries": [
+    {
+      "id": "q01",
+      "query": "How are JWT access tokens created, signed and validated?",
+      "expected": ["core/security.py"]
+    },
+    {
+      "id": "q02",
+      "query": "Where is the database engine and session factory configured?",
+      "expected": ["db/session.py"]
+    },
+    {
+      "id": "q03",
+      "query": "What database tables store users, repository sessions and jobs?",
+      "expected": ["db/models.py"]
+    },
+    {
+      "id": "q04",
+      "query": "How do user registration and login work, and how are passwords hashed?",
+      "expected": ["api/routes/auth.py", "core/security.py"]
+    },
+    {
+      "id": "q05",
+      "query": "Where is API rate limiting implemented per user?",
+      "expected": ["core/rate_limit.py"]
+    },
+    {
+      "id": "q06",
+      "query": "How are repository URLs validated to prevent SSRF and block non-GitHub hosts?",
+      "expected": ["services/security/urls.py"]
+    },
+    {
+      "id": "q07",
+      "query": "Which files and directories are skipped during repository scanning?",
+      "expected": ["services/indexing/scanner.py"]
+    },
+    {
+      "id": "q08",
+      "query": "How is Python source code split into chunks for embedding?",
+      "expected": ["services/indexing/chunker.py"]
+    },
+    {
+      "id": "q09",
+      "query": "How are Python functions and classes parsed with tree-sitter?",
+      "expected": ["services/parsing/tree_sitter_extractor.py"]
+    },
+    {
+      "id": "q10",
+      "query": "How is the dependency graph built with NetworkX and how are edges resolved?",
+      "expected": ["services/graph/builder.py"]
+    },
+    {
+      "id": "q11",
+      "query": "How does BM25 keyword search tokenize code and score documents?",
+      "expected": ["services/retrieval/bm25.py"]
+    },
+    {
+      "id": "q12",
+      "query": "How are dense and sparse result lists combined with reciprocal rank fusion?",
+      "expected": ["services/retrieval/fusion.py"]
+    },
+    {
+      "id": "q13",
+      "query": "How does the retrieval pipeline assemble context and build citations?",
+      "expected": ["services/retrieval/pipeline.py"]
+    },
+    {
+      "id": "q14",
+      "query": "How are embeddings generated with hashing when sentence-transformers is unavailable?",
+      "expected": ["services/embeddings/base.py"]
+    },
+    {
+      "id": "q15",
+      "query": "How is the in-memory numpy vector store implemented for similarity search?",
+      "expected": ["services/vectorstore/base.py"]
+    },
+    {
+      "id": "q16",
+      "query": "How is the chat answer grounded in retrieved code and how are citations verified?",
+      "expected": ["services/llm/qa.py"]
+    },
+    {
+      "id": "q17",
+      "query": "How does the Groq client handle timeouts, rate limits and retries?",
+      "expected": ["services/llm/base.py"]
+    },
+    {
+      "id": "q18",
+      "query": "How is a commit diff extracted with GitPython and bounded to a size limit?",
+      "expected": ["services/git_ops/repository.py"]
+    },
+    {
+      "id": "q19",
+      "query": "How does the GitHub API client fetch pull requests, diffs and metadata?",
+      "expected": ["services/git_ops/github_api.py"]
+    },
+    {
+      "id": "q20",
+      "query": "How is the commit impact risk score and blast radius computed?",
+      "expected": ["services/analysis/impact.py"]
+    },
+    {
+      "id": "q21",
+      "query": "How are Ruff, Bandit and Radon executed to build a code health report?",
+      "expected": ["services/analysis/health.py"]
+    },
+    {
+      "id": "q22",
+      "query": "How are expired sessions cleaned up, and how is the temporary workspace purged?",
+      "expected": ["services/sessions/manager.py"]
+    },
+    {
+      "id": "q23",
+      "query": "How are background indexing jobs executed and cancelled?",
+      "expected": ["services/jobs/runner.py"]
+    },
+    {
+      "id": "q24",
+      "query": "Where are environment settings and limits defined with Pydantic?",
+      "expected": ["config.py"]
+    }
+  ]
+}

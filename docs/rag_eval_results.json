@@ -1,0 +1,698 @@
+{
+  "corpus": {
+    "path": "backend\\app",
+    "files": 66,
+    "chunks": 514,
+    "chunk_truncated": false,
+    "languages": {
+      "python": 66
+    }
+  },
+  "config": {
+    "embedding_backend": "hashing",
+    "embedding_dim": 384,
+    "vector_store": "numpy",
+    "dense_top_k": 15,
+    "sparse_top_k": 15,
+    "final_top_k": 8,
+    "rrf_k": 60,
+    "rerank_enabled": false,
+    "warnings": []
+  },
+  "queries": 24,
+  "index_ms": 735.6,
+  "mean_retrieval_ms": 8.84,
+  "summary": {
+    "dense": {
+      "hit@1": 0.5,
+      "hit@5": 0.7917,
+      "hit@8": 0.875,
+      "mrr": 0.7302,
+      "misses": 3
+    },
+    "sparse": {
+      "hit@1": 0.75,
+      "hit@5": 0.9583,
+      "hit@8": 1.0,
+      "mrr": 0.8462,
+      "misses": 0
+    },
+    "hybrid": {
+      "hit@1": 0.625,
+      "hit@5": 0.875,
+      "hit@8": 0.9583,
+      "mrr": 0.7598,
+      "misses": 1
+    },
+    "hybrid_lexical_rerank": {
+      "hit@1": 0.7083,
+      "hit@5": 0.875,
+      "hit@8": 1.0,
+      "mrr": 0.7969,
+      "misses": 0
+    },
+    "hybrid_citation_accuracy": 0.9583
+  },
+  "details": [
+    {
+      "id": "q01",
+      "query": "How are JWT access tokens created, signed and validated?",
+      "expected": [
+        "core/security.py"
+      ],
+      "ranks": {
+        "dense": null,
+        "sparse": 1,
+        "hybrid": 3,
+        "hybrid_lexical_rerank": 3
+      },
+      "hybrid_top_files": [
+        "api/routes/auth.py",
+        "core/deps.py",
+        "core/security.py",
+        "services/tokenization.py",
+        "services/embeddings/base.py"
+      ],
+      "citation_files": [
+        "api/routes/auth.py",
+        "core/deps.py",
+        "core/security.py",
+        "services/analysis/pr_review.py",
+        "services/embeddings/base.py",
+        "services/tokenization.py"
+      ]
+    },
+    {
+      "id": "q02",
+      "query": "Where is the database engine and session factory configured?",
+      "expected": [
+        "db/session.py"
+      ],
+      "ranks": {
+        "dense": 1,
+        "sparse": 1,
+        "hybrid": 1,
+        "hybrid_lexical_rerank": 1
+      },
+      "hybrid_top_files": [
+        "db/session.py",
+        "main.py",
+        "services/parsing/registry.py",
+        "services/sessions/access.py",
+        "services/sessions/registry.py"
+      ],
+      "citation_files": [
+        "db/session.py",
+        "main.py",
+        "services/parsing/registry.py",
+        "services/sessions/access.py"
+      ]
+    },
+    {
+      "id": "q03",
+      "query": "What database tables store users, repository sessions and jobs?",
+      "expected": [
+        "db/models.py"
+      ],
+      "ranks": {
+        "dense": null,
+        "sparse": 7,
+        "hybrid": null,
+        "hybrid_lexical_rerank": 8
+      },
+      "hybrid_top_files": [
+        "api/routes/system.py",
+        "services/sessions/manager.py",
+        "api/routes/sessions.py",
+        "services/sessions/serializers.py",
+        "services/sessions/registry.py"
+      ],
+      "citation_files": [
+        "api/routes/sessions.py",
+        "api/routes/system.py",
+        "services/sessions/manager.py",
+        "services/sessions/registry.py",
+        "services/sessions/serializers.py"
+      ]
+    },
+    {
+      "id": "q04",
+      "query": "How do user registration and login work, and how are passwords hashed?",
+      "expected": [
+        "api/routes/auth.py",
+        "core/security.py"
+      ],
+      "ranks": {
+        "dense": 3,
+        "sparse": 2,
+        "hybrid": 3,
+        "hybrid_lexical_rerank": 1
+      },
+      "hybrid_top_files": [
+        "core/deps.py",
+        "services/tokenization.py",
+        "api/routes/auth.py",
+        "core/security.py",
+        "services/graph/builder.py"
+      ],
+      "citation_files": [
+        "api/routes/auth.py",
+        "core/deps.py",
+        "core/security.py",
+        "db/models.py",
+        "services/graph/builder.py",
+        "services/tokenization.py"
+      ]
+    },
+    {
+      "id": "q05",
+      "query": "Where is API rate limiting implemented per user?",
+      "expected": [
+        "core/rate_limit.py"
+      ],
+      "ranks": {
+        "dense": 1,
+        "sparse": 1,
+        "hybrid": 1,
+        "hybrid_lexical_rerank": 1
+      },
+      "hybrid_top_files": [
+        "core/rate_limit.py",
+        "api/routes/auth.py",
+        "api/routes/chat.py",
+        "core/errors.py",
+        "api/routes/system.py"
+      ],
+      "citation_files": [
+        "api/routes/auth.py",
+        "api/routes/chat.py",
+        "api/routes/system.py",
+        "core/errors.py",
+        "core/rate_limit.py"
+      ]
+    },
+    {
+      "id": "q06",
+      "query": "How are repository URLs validated to prevent SSRF and block non-GitHub hosts?",
+      "expected": [
+        "services/security/urls.py"
+      ],
+      "ranks": {
+        "dense": 6,
+        "sparse": 2,
+        "hybrid": 6,
+        "hybrid_lexical_rerank": 3
+      },
+      "hybrid_top_files": [
+        "services/git_ops/github_api.py",
+        "services/analysis/pr_review.py",
+        "services/git_ops/repository.py",
+        "services/security/urls.py",
+        "config.py"
+      ],
+      "citation_files": [
+        "services/analysis/pr_review.py",
+        "services/git_ops/github_api.py",
+        "services/git_ops/repository.py",
+        "services/security/urls.py"
+      ]
+    },
+    {
+      "id": "q07",
+      "query": "Which files and directories are skipped during repository scanning?",
+      "expected": [
+        "services/indexing/scanner.py"
+      ],
+      "ranks": {
+        "dense": 1,
+        "sparse": 1,
+        "hybrid": 1,
+        "hybrid_lexical_rerank": 1
+      },
+      "hybrid_top_files": [
+        "services/indexing/scanner.py",
+        "services/parsing/registry.py",
+        "services/security/paths.py",
+        "services/parsing/models.py",
+        "api/routes/system.py"
+      ],
+      "citation_files": [
+        "api/routes/system.py",
+        "services/indexing/scanner.py",
+        "services/parsing/models.py",
+        "services/parsing/registry.py",
+        "services/security/paths.py"
+      ]
+    },
+    {
+      "id": "q08",
+      "query": "How is Python source code split into chunks for embedding?",
+      "expected": [
+        "services/indexing/chunker.py"
+      ],
+      "ranks": {
+        "dense": 3,
+        "sparse": 3,
+        "hybrid": 1,
+        "hybrid_lexical_rerank": 6
+      },
+      "hybrid_top_files": [
+        "services/indexing/chunker.py",
+        "services/indexing/pipeline.py",
+        "services/sessions/serializers.py",
+        "services/retrieval/fusion.py",
+        "services/embeddings/base.py"
+      ],
+      "citation_files": [
+        "services/embeddings/base.py",
+        "services/indexing/chunker.py",
+        "services/indexing/pipeline.py",
+        "services/retrieval/fusion.py",
+        "services/sessions/serializers.py"
+      ]
+    },
+    {
+      "id": "q09",
+      "query": "How are Python functions and classes parsed with tree-sitter?",
+      "expected": [
+        "services/parsing/tree_sitter_extractor.py"
+      ],
+      "ranks": {
+        "dense": 1,
+        "sparse": 1,
+        "hybrid": 1,
+        "hybrid_lexical_rerank": 1
+      },
+      "hybrid_top_files": [
+        "services/parsing/tree_sitter_extractor.py",
+        "services/parsing/registry.py",
+        "services/parsing/ast_extractor.py",
+        "services/retrieval/fusion.py",
+        "services/graph/builder.py"
+      ],
+      "citation_files": [
+        "services/parsing/ast_extractor.py",
+        "services/parsing/registry.py",
+        "services/parsing/tree_sitter_extractor.py"
+      ]
+    },
+    {
+      "id": "q10",
+      "query": "How is the dependency graph built with NetworkX and how are edges resolved?",
+      "expected": [
+        "services/graph/builder.py"
+      ],
+      "ranks": {
+        "dense": 1,
+        "sparse": 1,
+        "hybrid": 1,
+        "hybrid_lexical_rerank": 2
+      },
+      "hybrid_top_files": [
+        "services/graph/builder.py",
+        "services/analysis/impact.py",
+        "services/analysis/health.py",
+        "services/security/paths.py",
+        "services/retrieval/fusion.py"
+      ],
+      "citation_files": [
+        "services/analysis/health.py",
+        "services/analysis/impact.py",
+        "services/graph/builder.py",
+        "services/security/paths.py"
+      ]
+    },
+    {
+      "id": "q11",
+      "query": "How does BM25 keyword search tokenize code and score documents?",
+      "expected": [
+        "services/retrieval/bm25.py"
+      ],
+      "ranks": {
+        "dense": 2,
+        "sparse": 1,
+        "hybrid": 2,
+        "hybrid_lexical_rerank": 1
+      },
+      "hybrid_top_files": [
+        "services/tokenization.py",
+        "services/retrieval/bm25.py",
+        "services/indexing/pipeline.py",
+        "services/graph/builder.py",
+        "services/retrieval/fusion.py"
+      ],
+      "citation_files": [
+        "services/graph/builder.py",
+        "services/indexing/pipeline.py",
+        "services/retrieval/bm25.py",
+        "services/tokenization.py"
+      ]
+    },
+    {
+      "id": "q12",
+      "query": "How are dense and sparse result lists combined with reciprocal rank fusion?",
+      "expected": [
+        "services/retrieval/fusion.py"
+      ],
+      "ranks": {
+        "dense": 1,
+        "sparse": 1,
+        "hybrid": 1,
+        "hybrid_lexical_rerank": 1
+      },
+      "hybrid_top_files": [
+        "services/retrieval/fusion.py",
+        "services/retrieval/pipeline.py",
+        "api/routes/system.py",
+        "services/llm/qa.py",
+        "services/analysis/pr_review.py"
+      ],
+      "citation_files": [
+        "api/routes/system.py",
+        "services/llm/qa.py",
+        "services/retrieval/fusion.py",
+        "services/retrieval/pipeline.py"
+      ]
+    },
+    {
+      "id": "q13",
+      "query": "How does the retrieval pipeline assemble context and build citations?",
+      "expected": [
+        "services/retrieval/pipeline.py"
+      ],
+      "ranks": {
+        "dense": 3,
+        "sparse": 1,
+        "hybrid": 3,
+        "hybrid_lexical_rerank": 1
+      },
+      "hybrid_top_files": [
+        "services/llm/qa.py",
+        "services/analysis/pr_review.py",
+        "services/retrieval/pipeline.py",
+        "services/llm/prompts.py",
+        "services/llm/base.py"
+      ],
+      "citation_files": [
+        "services/analysis/pr_review.py",
+        "services/llm/prompts.py",
+        "services/llm/qa.py",
+        "services/retrieval/pipeline.py"
+      ]
+    },
+    {
+      "id": "q14",
+      "query": "How are embeddings generated with hashing when sentence-transformers is unavailable?",
+      "expected": [
+        "services/embeddings/base.py"
+      ],
+      "ranks": {
+        "dense": 1,
+        "sparse": 1,
+        "hybrid": 1,
+        "hybrid_lexical_rerank": 1
+      },
+      "hybrid_top_files": [
+        "services/embeddings/base.py",
+        "config.py",
+        "services/retrieval/fusion.py",
+        "api/routes/system.py",
+        "services/indexing/scanner.py"
+      ],
+      "citation_files": [
+        "api/routes/system.py",
+        "config.py",
+        "services/embeddings/base.py",
+        "services/retrieval/fusion.py"
+      ]
+    },
+    {
+      "id": "q15",
+      "query": "How is the in-memory numpy vector store implemented for similarity search?",
+      "expected": [
+        "services/vectorstore/base.py"
+      ],
+      "ranks": {
+        "dense": 2,
+        "sparse": 1,
+        "hybrid": 1,
+        "hybrid_lexical_rerank": 1
+      },
+      "hybrid_top_files": [
+        "services/vectorstore/base.py",
+        "services/sessions/registry.py",
+        "services/sessions/serializers.py",
+        "services/analysis/impact.py",
+        "services/embeddings/base.py"
+      ],
+      "citation_files": [
+        "services/analysis/impact.py",
+        "services/embeddings/base.py",
+        "services/sessions/registry.py",
+        "services/sessions/serializers.py",
+        "services/vectorstore/base.py"
+      ]
+    },
+    {
+      "id": "q16",
+      "query": "How is the chat answer grounded in retrieved code and how are citations verified?",
+      "expected": [
+        "services/llm/qa.py"
+      ],
+      "ranks": {
+        "dense": 6,
+        "sparse": 2,
+        "hybrid": 3,
+        "hybrid_lexical_rerank": 2
+      },
+      "hybrid_top_files": [
+        "services/llm/base.py",
+        "api/routes/system.py",
+        "services/llm/qa.py",
+        "models/schemas.py",
+        "services/llm/prompts.py"
+      ],
+      "citation_files": [
+        "api/routes/system.py",
+        "models/schemas.py",
+        "services/analysis/health.py",
+        "services/llm/base.py",
+        "services/llm/prompts.py",
+        "services/llm/qa.py"
+      ]
+    },
+    {
+      "id": "q17",
+      "query": "How does the Groq client handle timeouts, rate limits and retries?",
+      "expected": [
+        "services/llm/base.py"
+      ],
+      "ranks": {
+        "dense": null,
+        "sparse": 1,
+        "hybrid": 7,
+        "hybrid_lexical_rerank": 1
+      },
+      "hybrid_top_files": [
+        "core/rate_limit.py",
+        "services/git_ops/github_api.py",
+        "services/llm/base.py",
+        "config.py",
+        "core/errors.py"
+      ],
+      "citation_files": [
+        "config.py",
+        "core/errors.py",
+        "core/rate_limit.py",
+        "services/git_ops/github_api.py",
+        "services/llm/base.py"
+      ]
+    },
+    {
+      "id": "q18",
+      "query": "How is a commit diff extracted with GitPython and bounded to a size limit?",
+      "expected": [
+        "services/git_ops/repository.py"
+      ],
+      "ranks": {
+        "dense": 1,
+        "sparse": 1,
+        "hybrid": 1,
+        "hybrid_lexical_rerank": 1
+      },
+      "hybrid_top_files": [
+        "services/git_ops/repository.py",
+        "services/jobs/runner.py",
+        "services/parsing/ast_extractor.py",
+        "services/analysis/health.py",
+        "services/git_ops/__init__.py"
+      ],
+      "citation_files": [
+        "services/analysis/health.py",
+        "services/git_ops/repository.py",
+        "services/jobs/runner.py",
+        "services/parsing/ast_extractor.py"
+      ]
+    },
+    {
+      "id": "q19",
+      "query": "How does the GitHub API client fetch pull requests, diffs and metadata?",
+      "expected": [
+        "services/git_ops/github_api.py"
+      ],
+      "ranks": {
+        "dense": 1,
+        "sparse": 1,
+        "hybrid": 1,
+        "hybrid_lexical_rerank": 1
+      },
+      "hybrid_top_files": [
+        "services/git_ops/github_api.py",
+        "api/routes/analysis.py",
+        "services/git_ops/repository.py",
+        "services/analysis/pr_review.py",
+        "services/vectorstore/base.py"
+      ],
+      "citation_files": [
+        "api/routes/analysis.py",
+        "services/analysis/pr_review.py",
+        "services/git_ops/github_api.py",
+        "services/git_ops/repository.py"
+      ]
+    },
+    {
+      "id": "q20",
+      "query": "How is the commit impact risk score and blast radius computed?",
+      "expected": [
+        "services/analysis/impact.py"
+      ],
+      "ranks": {
+        "dense": 2,
+        "sparse": 1,
+        "hybrid": 1,
+        "hybrid_lexical_rerank": 1
+      },
+      "hybrid_top_files": [
+        "services/analysis/impact.py",
+        "models/schemas.py",
+        "api/routes/system.py",
+        "api/routes/analysis.py",
+        "services/analysis/diff.py"
+      ],
+      "citation_files": [
+        "api/routes/analysis.py",
+        "api/routes/system.py",
+        "models/schemas.py",
+        "services/analysis/diff.py",
+        "services/analysis/health.py",
+        "services/analysis/impact.py"
+      ]
+    },
+    {
+      "id": "q21",
+      "query": "How are Ruff, Bandit and Radon executed to build a code health report?",
+      "expected": [
+        "services/analysis/health.py"
+      ],
+      "ranks": {
+        "dense": 1,
+        "sparse": 1,
+        "hybrid": 1,
+        "hybrid_lexical_rerank": 1
+      },
+      "hybrid_top_files": [
+        "services/analysis/health.py",
+        "services/tokenization.py",
+        "services/llm/prompts.py",
+        "services/security/urls.py",
+        "api/routes/system.py"
+      ],
+      "citation_files": [
+        "api/routes/system.py",
+        "services/analysis/health.py",
+        "services/llm/prompts.py",
+        "services/security/urls.py",
+        "services/tokenization.py"
+      ]
+    },
+    {
+      "id": "q22",
+      "query": "How are expired sessions cleaned up, and how is the temporary workspace purged?",
+      "expected": [
+        "services/sessions/manager.py"
+      ],
+      "ranks": {
+        "dense": 1,
+        "sparse": 1,
+        "hybrid": 1,
+        "hybrid_lexical_rerank": 1
+      },
+      "hybrid_top_files": [
+        "services/sessions/manager.py",
+        "services/sessions/access.py",
+        "core/errors.py",
+        "main.py",
+        "services/sessions/serializers.py"
+      ],
+      "citation_files": [
+        "core/errors.py",
+        "main.py",
+        "services/sessions/access.py",
+        "services/sessions/manager.py",
+        "services/sessions/serializers.py"
+      ]
+    },
+    {
+      "id": "q23",
+      "query": "How are background indexing jobs executed and cancelled?",
+      "expected": [
+        "services/jobs/runner.py"
+      ],
+      "ranks": {
+        "dense": 2,
+        "sparse": 3,
+        "hybrid": 3,
+        "hybrid_lexical_rerank": 6
+      },
+      "hybrid_top_files": [
+        "services/indexing/pipeline.py",
+        "services/jobs/runner.py",
+        "services/analysis/health.py",
+        "services/sessions/registry.py",
+        "services/retrieval/bm25.py"
+      ],
+      "citation_files": [
+        "services/analysis/health.py",
+        "services/indexing/pipeline.py",
+        "services/jobs/runner.py"
+      ]
+    },
+    {
+      "id": "q24",
+      "query": "Where are environment settings and limits defined with Pydantic?",
+      "expected": [
+        "config.py"
+      ],
+      "ranks": {
+        "dense": 1,
+        "sparse": 1,
+        "hybrid": 1,
+        "hybrid_lexical_rerank": 1
+      },
+      "hybrid_top_files": [
+        "config.py",
+        "core/rate_limit.py",
+        "services/retrieval/pipeline.py",
+        "services/git_ops/repository.py",
+        "services/analysis/pr_review.py"
+      ],
+      "citation_files": [
+        "config.py",
+        "core/rate_limit.py",
+        "services/analysis/pr_review.py",
+        "services/git_ops/repository.py",
+        "services/retrieval/pipeline.py"
+      ]
+    }
+  ]
+}
