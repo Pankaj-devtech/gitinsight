@@ -1,214 +1,143 @@
-import requests
+"""GitInsight — AI codebase intelligence for public GitHub repositories.
+
+Streamlit frontend. All authentication, cloning, parsing, retrieval, analysis and LLM calls are
+performed by the FastAPI backend; this app only holds an API token and transient UI state.
+"""
+
+from __future__ import annotations
+
 import streamlit as st
 
-from utils.api_client import ask_question, delete_repo, get_status, ingest_repo
-
-st.set_page_config(page_title="GitInsight", page_icon=":material/travel_explore:", layout="centered")
-
-st.markdown(
-    "<style>#MainMenu {visibility: hidden;} footer {visibility: hidden;}</style>",
-    unsafe_allow_html=True,
+st.set_page_config(
+    page_title="GitInsight",
+    page_icon=":material/travel_explore:",
+    layout="wide",
+    initial_sidebar_state="expanded",
 )
 
-if "repo_id" not in st.session_state:
-    st.session_state.repo_id = None
-if "repo_status" not in st.session_state:
-    st.session_state.repo_status = None
-if "status_error" not in st.session_state:
-    st.session_state.status_error = None
-if "status_note" not in st.session_state:
-    st.session_state.status_note = None
-if "ingest_error" not in st.session_state:
-    st.session_state.ingest_error = None
-if "messages" not in st.session_state:
-    st.session_state.messages = []
+from utils import state, ui  # noqa: E402
+from utils.api_client import ApiError  # noqa: E402
+from views import auth, chat, dashboard, explorer, health, impact, pr_review  # noqa: E402
+
+PAGES = {
+    "Dashboard": dashboard.render,
+    "Chat": chat.render,
+    "Explorer": explorer.render,
+    "Commit impact": impact.render,
+    "Code health": health.render,
+    "PR review": pr_review.render,
+}
 
 
-def _error_message(exc: Exception) -> str:
-    if isinstance(exc, requests.HTTPError) and exc.response is not None:
+def _load_capabilities() -> dict:
+    if "capabilities" not in st.session_state:
         try:
-            detail = exc.response.json().get("detail")
-            if detail:
-                return detail
-        except ValueError:
-            pass
-        return f"Backend error ({exc.response.status_code})."
-    if isinstance(exc, requests.RequestException):
-        return "Couldn't reach the GitInsight backend. Is it running?"
-    return "Something went wrong."
-
-EXAMPLE_QUESTIONS = [
-    ("book_2", "What does this project do?"),
-    ("hub", "Explain the architecture"),
-    ("code", "Which file handles authentication?"),
-    ("database", "Where is the database used?"),
-]
+            st.session_state.capabilities = state.client().capabilities()
+        except ApiError as exc:
+            st.session_state.capabilities = {}
+            st.session_state.capabilities_error = exc.message
+    return st.session_state.capabilities
 
 
-def start_ingestion(repo_url: str) -> None:
-    st.session_state.ingest_error = None
-    try:
-        result = ingest_repo(repo_url)
-    except Exception as exc:
-        st.session_state.ingest_error = _error_message(exc)
+def _refresh_active_session() -> None:
+    session_id = state.active_session_id()
+    if not session_id:
         return
-    st.session_state.repo_id = result["repo_id"]
-    st.session_state.repo_status = result["status"]
-    st.session_state.status_note = None
-    st.session_state.messages = []
-
-
-def refresh_status() -> None:
-    if not st.session_state.repo_id:
+    cached = st.session_state.get("session_cache")
+    if cached and cached.get("id") == session_id:
         return
     try:
-        info = get_status(st.session_state.repo_id)
-    except Exception as exc:
-        st.session_state.ingest_error = _error_message(exc)
-        return
-    st.session_state.repo_status = info["status"]
-    st.session_state.status_error = info.get("error")
-    st.session_state.status_note = info.get("note")
-
-
-def reset_repo() -> None:
-    st.session_state.repo_id = None
-    st.session_state.repo_status = None
-    st.session_state.status_error = None
-    st.session_state.status_note = None
-    st.session_state.ingest_error = None
-    st.session_state.messages = []
-
-
-def remove_repo() -> None:
-    if st.session_state.repo_id:
-        try:
-            delete_repo(st.session_state.repo_id)
-        except Exception as exc:
-            st.session_state.ingest_error = _error_message(exc)
-            return
-    reset_repo()
-
-
-def ask(question: str) -> None:
-    st.session_state.messages.append({"role": "user", "content": question, "sources": None})
-    try:
-        with st.spinner("Thinking..."):
-            result = ask_question(st.session_state.repo_id, question)
-    except Exception as exc:
-        st.session_state.messages.append(
-            {"role": "assistant", "content": _error_message(exc), "sources": None}
-        )
-        return
-    st.session_state.messages.append(
-        {"role": "assistant", "content": result["answer"], "sources": result["sources"]}
-    )
-
-
-with st.sidebar:
-    st.markdown("### :material/travel_explore: GitInsight")
-    st.caption("AI-powered GitHub repository assistant")
-    st.divider()
-    if st.session_state.repo_status == "ready":
-        st.success("Ready", icon=":material/check_circle:")
-        if st.session_state.status_note:
-            st.caption(st.session_state.status_note)
-    elif st.session_state.repo_status == "empty":
-        st.warning(
-            st.session_state.status_note or "No indexable files found.",
-            icon=":material/folder_off:",
-        )
-    elif st.session_state.repo_status in ("pending", "indexing"):
-        st.info("Indexing repository...", icon=":material/hourglass_top:")
-    elif st.session_state.repo_status == "failed":
-        st.error(f"Failed: {st.session_state.status_error}", icon=":material/error:")
-    else:
-        st.caption("No repository indexed yet.")
-
-    if st.session_state.repo_status is not None:
-        if st.button("Change repository", icon=":material/swap_horiz:", use_container_width=True):
-            reset_repo()
+        st.session_state.session_cache = state.client().get_session(session_id)
+    except ApiError as exc:
+        if state.handle_auth_error(exc):
             st.rerun()
-        if st.button(
-            "Delete this repo", icon=":material/delete_forever:", use_container_width=True
-        ):
-            remove_repo()
-            st.rerun()
-        if st.session_state.ingest_error:
-            st.error(st.session_state.ingest_error, icon=":material/error:")
-
-    st.divider()
-    st.caption(":material/bolt: Powered by Ollama + Llama 3.2")
+        if exc.is_expired:
+            state.set_active_session(None)
+        else:
+            st.session_state.session_cache = cached
 
 
-if st.session_state.repo_status != "ready":
-    st.markdown("<h1 style='text-align:center;'>Welcome to GitInsight</h1>", unsafe_allow_html=True)
-    st.markdown(
-        "<p style='text-align:center; color:var(--text-secondary);'>Ask. Explore. Understand.</p>",
-        unsafe_allow_html=True,
-    )
-
-    with st.container(border=True):
-        repo_url = st.text_input(
-            "GitHub repository URL",
-            placeholder="https://github.com/owner/repository",
-            icon=":material/link:",
+def _sidebar() -> str:
+    user = st.session_state.get("user") or {}
+    with st.sidebar:
+        st.markdown('<div class="gi-brand">GitInsight</div>', unsafe_allow_html=True)
+        st.markdown(
+            '<div class="gi-sub">AI codebase intelligence</div>', unsafe_allow_html=True
         )
-        if st.button("Index repository", type="primary", icon=":material/rocket_launch:", use_container_width=True):
-            if repo_url:
-                start_ingestion(repo_url)
-                st.rerun()
-        st.caption(":material/verified_user: We only access public repositories.")
+        st.markdown("")
+        page = st.radio(
+            "Navigate",
+            list(PAGES),
+            key="page",
+            label_visibility="collapsed",
+        )
+        st.divider()
 
-    if st.session_state.ingest_error:
-        st.error(st.session_state.ingest_error, icon=":material/error:")
-
-    if st.session_state.repo_status in ("pending", "indexing"):
-        st.info("Indexing in progress — this can take a few minutes for larger repos.")
-        if st.button("Check status", icon=":material/refresh:"):
-            refresh_status()
-            st.rerun()
-
-    st.markdown("#### Try asking")
-    cols = st.columns(4)
-    for col, (icon, question) in zip(cols, EXAMPLE_QUESTIONS):
-        with col:
-            st.button(
-                question,
-                icon=f":material/{icon}:",
-                use_container_width=True,
-                disabled=True,
-                help="Index a repository first",
-                key=f"disabled_{question}",
+        session = st.session_state.get("session_cache") or {}
+        if session:
+            repository = session.get("repository") or {}
+            st.caption("ACTIVE SESSION")
+            st.markdown(
+                f"**{repository.get('slug', 'repository')}**  \n"
+                f"{ui.status_badge(session.get('status', 'unknown'))}",
+                unsafe_allow_html=True,
             )
+            st.caption(
+                f"Expires in {ui.format_seconds(session.get('remaining_seconds'))}"
+            )
+            if st.button(
+                "Terminate session",
+                icon=":material/stop_circle:",
+                use_container_width=True,
+            ):
+                try:
+                    state.client().delete_session(session["id"])
+                except ApiError as exc:
+                    if not exc.is_expired:
+                        ui.error_box(exc)
+                state.set_active_session(None)
+                st.session_state.pop("capabilities", None)
+                st.rerun()
+        else:
+            st.caption("No active session. Open one from the dashboard.")
 
-else:
-    top_l, top_r = st.columns([4, 1])
-    with top_l:
-        st.markdown("### GitInsight")
-    with top_r:
-        if st.button("Clear chat", icon=":material/delete_sweep:"):
-            st.session_state.messages = []
+        st.divider()
+        st.caption(f"Signed in as {user.get('email', 'user')}")
+        if st.button("Sign out", icon=":material/logout:", use_container_width=True):
+            try:
+                state.client().logout()
+            except ApiError:
+                pass
+            state.clear_auth()
+            st.session_state.pop("capabilities", None)
             st.rerun()
 
-    st.markdown("#### Try asking")
-    cols = st.columns(4)
-    for col, (icon, question) in zip(cols, EXAMPLE_QUESTIONS):
-        with col:
-            if st.button(question, icon=f":material/{icon}:", use_container_width=True, key=f"ex_{question}"):
-                ask(question)
-                st.rerun()
+        st.markdown("")
+        st.caption(
+            "Repository code and embeddings live only in temporary sessions and are deleted "
+            "on expiry, termination or backend restart."
+        )
+        st.caption("v2.0.0 · free-tier deployment")
+    return page
 
-    for msg in st.session_state.messages:
-        with st.chat_message(msg["role"]):
-            st.write(msg["content"])
-            if msg["sources"]:
-                with st.expander(f"Sources ({len(msg['sources'])} files)"):
-                    for s in msg["sources"]:
-                        st.code(s, language=None)
 
-    if question := st.chat_input("Ask a question about this repository..."):
-        ask(question)
-        st.rerun()
+def main() -> None:
+    state.init_state()
+    if not state.is_authenticated():
+        auth.render()
+        return
 
-    st.caption(":material/info: Answers are generated using AI and may not always be perfect.")
+    try:
+        _load_capabilities()
+        _refresh_active_session()
+    except ApiError as exc:
+        if state.handle_auth_error(exc):
+            st.rerun()
+        ui.error_box(exc)
+
+    page = _sidebar()
+    render = PAGES.get(page, dashboard.render)
+    render()
+
+
+main()

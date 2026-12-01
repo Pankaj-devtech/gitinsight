@@ -1,0 +1,9 @@
+# Optional quality profile: real sentence-transformer embeddings + cross-encoder reranking
+# (via sentence-transformers) and ChromaDB as the ephemeral vector index.
+#
+# Memory warning: PyTorch + Chroma commonly need 1.5-2.5 GB RAM. This does NOT fit the Render
+# free 512 MB instance. Use it locally, in CI, or on a paid/self-hosted instance.
+
+-r requirements.txt
+sentence-transformers>=3.3,<4
+chromadb>=0.5,<0.7

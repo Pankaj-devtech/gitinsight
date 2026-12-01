@@ -1,0 +1,25 @@
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+asyncio_default_fixture_loop_scope = "function"
+filterwarnings = [
+    "ignore::DeprecationWarning:starlette.testclient",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+exclude = [".venv", "alembic/versions"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B"]
+# E501: long lines are handled by the formatter/source style.
+# B008: FastAPI intentionally calls Depends() in argument defaults.
+ignore = ["E501", "B008"]
+
+[tool.bandit]
+exclude_dirs = [".venv", "tests", "alembic"]
+# B101: asserts are not used for security decisions here.
+# B110/B112: defensive cleanup paths must never mask the original failure.
+# B404/B603: static analyzers are run read-only as subprocesses (shell=False), never repository code.
+skips = ["B101", "B110", "B112", "B404", "B603"]
