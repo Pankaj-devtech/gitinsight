@@ -8,7 +8,9 @@ pydantic==2.14.4
 pydantic-settings==2.7.0
 SQLAlchemy==2.0.36
 alembic==1.14.0
-psycopg[binary]>=3.2,<3.3
+# PostgreSQL driver. SQLAlchemy/Alembic use psycopg2 for the canonical
+# postgresql+psycopg2:// URL (plain Neon postgresql:// URLs are normalised in config.py).
+psycopg2-binary==2.9.10
 PyJWT==2.10.1
 argon2-cffi==23.1.0
 httpx==0.28.1

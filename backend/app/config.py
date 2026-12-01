@@ -132,6 +132,21 @@ class Settings(BaseSettings):
     def _strip_sessions_root(cls, value: str | None) -> str | None:
         return value.strip() if value else None
 
+    @field_validator("database_url")
+    @classmethod
+    def _normalize_postgres_driver(cls, value: str) -> str:
+        """Pin PostgreSQL URLs to the installed psycopg2 driver.
+
+        Neon (and many hosts) hand out ``postgresql://`` URLs. SQLAlchemy maps that scheme to
+        psycopg2 by default, but an explicit driver makes the dependency contract unambiguous for
+        both the application engine and Alembic. Older ``postgres://`` and ``+psycopg`` URLs are
+        normalised too, so a pasted connection string cannot select a driver we did not install.
+        """
+        for prefix in ("postgres://", "postgresql://", "postgresql+psycopg://"):
+            if value.startswith(prefix):
+                return "postgresql+psycopg2://" + value[len(prefix) :]
+        return value
+
     @property
     def cors_origin_list(self) -> list[str]:
         return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]

@@ -36,14 +36,16 @@ Docker host, not on the Render free plan.
 
 1. Create a free Neon project and database.
 2. Copy the pooled connection string. It must include `sslmode=require`, for example:
-   `postgresql://USER:PASSWORD@HOST/DBNAME?sslmode=require`
-3. Set it as `DATABASE_URL` on the backend.
+   `postgresql+psycopg2://USER:PASSWORD@HOST/DBNAME?sslmode=require`
+3. Set it as `DATABASE_URL` on the backend. Neon's plain `postgresql://` form is accepted too:
+   the application normalises it to `postgresql+psycopg2://`, which is the driver installed by
+   `backend/requirements.txt`.
 4. The Blueprint start command runs `alembic upgrade head` on every boot, so migrations are applied
    automatically. To run them manually from your own machine instead:
 
 ```powershell
 cd backend
-$env:DATABASE_URL="postgresql://...:...@.../...?sslmode=require"
+$env:DATABASE_URL="postgresql+psycopg2://...:...@.../...?sslmode=require"
 .\.venv\Scripts\python.exe -m alembic upgrade head
 ```
 
@@ -66,7 +68,7 @@ Required environment variables:
 |----------|---------|-------|
 | `ENVIRONMENT` | `production` | Enables production validation and hides docs by default |
 | `JWT_SECRET_KEY` | 48+ random chars | Generate with `python -c "import secrets; print(secrets.token_urlsafe(48))"` |
-| `DATABASE_URL` | `postgresql://...?...sslmode=require` | Neon pooled URL |
+| `DATABASE_URL` | `postgresql+psycopg2://...?...sslmode=require` | Neon pooled URL (plain `postgresql://` is normalised) |
 | `AUTO_CREATE_TABLES` | `false` | Use Alembic |
 | `CORS_ORIGINS` | `https://<app>.streamlit.app` | Frontend origin(s), comma separated |
 | `ALLOWED_HOSTS` | `<service>.onrender.com` | Comma separated; `*` only for local development |
