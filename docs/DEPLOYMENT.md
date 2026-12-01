@@ -38,7 +38,8 @@ Docker host, not on the Render free plan.
 2. Copy the pooled connection string. It must include `sslmode=require`, for example:
    `postgresql://USER:PASSWORD@HOST/DBNAME?sslmode=require`
 3. Set it as `DATABASE_URL` on the backend.
-4. Apply migrations locally or from a one-off Render shell:
+4. The Blueprint start command runs `alembic upgrade head` on every boot, so migrations are applied
+   automatically. To run them manually from your own machine instead:
 
 ```powershell
 cd backend
@@ -56,7 +57,7 @@ create a web service manually:
 
 - **Root directory:** `backend`
 - **Build command:** `pip install -r requirements.txt`
-- **Start command:** `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
+- **Start command:** `alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port $PORT`
 - **Health check path:** `/api/v1/system/health`
 
 Required environment variables:

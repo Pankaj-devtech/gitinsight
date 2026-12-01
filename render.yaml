@@ -11,7 +11,7 @@ services:
     region: oregon
     rootDir: backend
     buildCommand: pip install --upgrade pip && pip install -r requirements.txt
-    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    startCommand: alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /api/v1/system/health
     autoDeploy: true
     envVars:
