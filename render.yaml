@@ -29,7 +29,7 @@ services:
       - key: CORS_ORIGINS
         sync: false
       - key: ALLOWED_HOSTS
-        value: ".onrender.com"
+        value: ".onrender.com,localhost,127.0.0.1"
       - key: DOCS_ENABLED
         value: "false"
       # Lite profile: fits the 512 MB free instance. No model downloads, no Chroma.

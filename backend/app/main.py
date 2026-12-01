@@ -284,9 +284,49 @@ def create_app() -> FastAPI:
     app.add_middleware(GZipMiddleware, minimum_size=1024)
     allowed_hosts = [host for host in settings.allowed_host_list if host != "*"]
     if allowed_hosts:
-        from starlette.middleware.trustedhost import TrustedHostMiddleware
+        # Render's internal health checks arrive at the container hostname:port and can use a
+        # Host header that does not match the public onrender.com domain. Exempt only the
+        # low-risk liveness/readiness paths to avoid false 400s while keeping host validation
+        # for the rest of the application.
+        health_exempt = {"/health", "/health/", "/api/v1/system/health", "/api/v1/system/health/"}
 
-        app.add_middleware(TrustedHostMiddleware, allowed_hosts=allowed_hosts)
+        from starlette.datastructures import Headers
+        from starlette.middleware.trustedhost import TrustedHostMiddleware
+        from starlette.responses import PlainTextResponse
+
+        class TrustedHostMiddlewareWithExemptions(TrustedHostMiddleware):
+            def __init__(self, app, *, exempt_paths: set[str], **kwargs):  # noqa: ANN001
+                super().__init__(app, **kwargs)
+                self.exempt_paths = exempt_paths
+
+            async def __call__(self, scope, receive, send):  # noqa: ANN001
+                if scope["type"] in {"http", "websocket"}:
+                    path = scope.get("path", "")
+                    if path in self.exempt_paths:
+                        await self.app(scope, receive, send)
+                        return
+                # Replicate TrustedHostMiddleware behavior, but without www redirect surprises.
+                if self.allow_any or scope["type"] not in {"http", "websocket"}:
+                    await self.app(scope, receive, send)
+                    return
+                headers = Headers(scope=scope)
+                host = headers.get("host", "").split(":")[0]
+                for pattern in self.allowed_hosts:
+                    if host == pattern or (
+                        pattern.startswith("*") and host.endswith(pattern[1:])
+                    ):
+                        await self.app(scope, receive, send)
+                        return
+                await PlainTextResponse("Invalid host header", status_code=400)(
+                    scope, receive, send
+                )
+
+        app.add_middleware(
+            TrustedHostMiddlewareWithExemptions,
+            allowed_hosts=allowed_hosts,
+            exempt_paths=health_exempt,
+            www_redirect=False,
+        )
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origin_list,

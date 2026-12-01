@@ -45,7 +45,7 @@ python -c "import secrets; print(secrets.token_urlsafe(48))"
 | Variable | Default | Description |
 |----------|---------|-------------|
 | `CORS_ORIGINS` | `http://localhost:8501,http://127.0.0.1:8501` | Comma-separated allowed browser origins |
-| `ALLOWED_HOSTS` | `*` | Comma-separated `TrustedHost` values; set the Render hostname in production |
+| `ALLOWED_HOSTS` | `*` | Comma-separated `TrustedHost` values. In production use `.onrender.com,localhost,127.0.0.1`. `/health` and `/api/v1/system/health` are exempted from host checks so Render's internal health checker can reach them. |
 | `MAX_REQUEST_BYTES` | `1048576` | Request body limit |
 | `DOCS_ENABLED` | `true` | Serve `/docs` and `/redoc` |
 
