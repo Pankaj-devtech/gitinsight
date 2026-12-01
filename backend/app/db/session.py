@@ -5,7 +5,7 @@ from __future__ import annotations
 import logging
 from collections.abc import Generator
 from pathlib import Path
-from threading import Lock
+from threading import RLock
 
 from sqlalchemy import Engine, create_engine, event
 from sqlalchemy.orm import Session, sessionmaker
@@ -16,7 +16,9 @@ logger = logging.getLogger("gitinsight.db")
 
 _engine: Engine | None = None
 _session_factory: sessionmaker[Session] | None = None
-_lock = Lock()
+# Reentrant so nested initialisation paths cannot deadlock. `get_session_factory` also resolves
+# the engine before taking this lock; see the comment there.
+_lock = RLock()
 
 
 def _make_engine(url: str) -> Engine:
@@ -57,12 +59,19 @@ def get_engine() -> Engine:
 
 def get_session_factory() -> sessionmaker[Session]:
     global _session_factory
-    if _session_factory is None:
-        with _lock:
-            if _session_factory is None:
-                _session_factory = sessionmaker(
-                    bind=get_engine(), autoflush=False, autocommit=False, expire_on_commit=False
-                )
+    if _session_factory is not None:
+        return _session_factory
+    # Resolve the engine first, outside the factory lock. `get_engine` acquires `_lock` itself,
+    # so calling it while holding `_lock` would nest the acquisition. That deadlocked on the
+    # very first database access in production, where AUTO_CREATE_TABLES=false means nothing
+    # has initialised the engine yet. Keeping the two initialisation steps independent makes
+    # concurrent first use safe without relying on lock re-entrancy.
+    engine = get_engine()
+    with _lock:
+        if _session_factory is None:
+            _session_factory = sessionmaker(
+                bind=engine, autoflush=False, autocommit=False, expire_on_commit=False
+            )
     return _session_factory
 
 
