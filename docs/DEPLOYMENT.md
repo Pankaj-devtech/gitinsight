@@ -71,7 +71,7 @@ Required environment variables:
 | `DATABASE_URL` | `postgresql+psycopg2://...?...sslmode=require` | Neon pooled URL (plain `postgresql://` is normalised) |
 | `AUTO_CREATE_TABLES` | `false` | Use Alembic |
 | `CORS_ORIGINS` | `https://<app>.streamlit.app` | Frontend origin(s), comma separated |
-| `ALLOWED_HOSTS` | `<service>.onrender.com` | Comma separated; `*` only for local development |
+| `ALLOWED_HOSTS` | `.onrender.com,localhost,127.0.0.1` | Trusted public hosts; local hosts allow local probes. Health endpoints are exempt from host validation so Render's internal checker can reach them. |
 | `DOCS_ENABLED` | `false` | Optional; disables `/docs` |
 | `SESSIONS_ROOT` | `/tmp/gitinsight/sessions` | Optional; default is the system temp directory |
 

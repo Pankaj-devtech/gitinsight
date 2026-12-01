@@ -8,7 +8,7 @@ offline benchmark or a live smoke run.
 
 | Check | Result |
 |-------|--------|
-| Backend tests (`pytest`) | **93 passed** |
+| Backend tests (`pytest`) | **97 passed** |
 | Backend lint (`ruff check app tests evaluation`) | clean |
 | Backend security (`bandit -c pyproject.toml -r app`) | clean (documented skips) |
 | Frontend tests (`pytest`, AppTest with mocked API) | **12 passed** |
@@ -38,7 +38,7 @@ graph 57 nodes/92 edges) and `psf/requests` for a real public PR review.
 | 10 - Streamlit frontend | done | Six pages, API client, polling UX, privacy disclosure, Plotly graph |
 | 11 - Job processing | done | Bounded thread pool, cancellation, per-session failure purge |
 | 12 - Security hardening | done | URL allowlist, path containment, no code execution, request limits, CORS/TrustedHost |
-| 13 - Tests | done | 93 backend tests with SQLite + mocks, 12 frontend AppTest tests, no network in CI |
+| 13 - Tests | done | 97 backend tests with SQLite + mocks, 12 frontend AppTest tests, no network in CI |
 | 14 - RAG evaluation | done | Reproducible offline benchmark, measured results in `docs/RAG_EVALUATION.md` |
 | 15 - Performance | done (free-tier scope) | Bounded candidate counts, in-memory indexes, measurable latencies documented; no claim of large-scale throughput |
 | 16 - Deployment | done (config) | `render.yaml`, Dockerfile, Streamlit Cloud instructions, env reference |

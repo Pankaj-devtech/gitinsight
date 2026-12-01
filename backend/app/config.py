@@ -153,7 +153,20 @@ class Settings(BaseSettings):
 
     @property
     def allowed_host_list(self) -> list[str]:
-        return [host.strip() for host in self.allowed_hosts.split(",") if host.strip()]
+        """Parse allowed hosts and normalise common wildcard forms.
+
+        Starlette's TrustedHostMiddleware expects ``*.example.com``; operators often configure
+        ``.example.com``. We accept both forms and keep non-wildcard hosts unchanged.
+        """
+        hosts: list[str] = []
+        for raw in self.allowed_hosts.split(","):
+            host = raw.strip()
+            if not host:
+                continue
+            if host.startswith("."):
+                host = "*" + host
+            hosts.append(host)
+        return hosts
 
     @property
     def resolved_sessions_root(self) -> Path:
