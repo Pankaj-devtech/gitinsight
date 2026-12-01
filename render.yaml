@@ -21,6 +21,7 @@ services:
         value: production
       - key: JWT_SECRET_KEY
         generateValue: true
+      # Neon pooled URL. Plain postgresql:// is normalised to postgresql+psycopg2:// at startup.
       - key: DATABASE_URL
         sync: false
       - key: AUTO_CREATE_TABLES

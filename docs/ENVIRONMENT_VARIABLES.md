@@ -20,7 +20,7 @@ the repository root). Secrets are never committed; `.env` is git-ignored. The au
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `DATABASE_URL` | SQLite in `backend/data/gitinsight.db` | Use Neon/PostgreSQL in production, e.g. `postgresql://...?...sslmode=require` |
+| `DATABASE_URL` | SQLite in `backend/data/gitinsight.db` | Use Neon/PostgreSQL in production, e.g. `postgresql+psycopg2://...?...sslmode=require`. Plain `postgresql://`/`postgres://` URLs are normalised to the installed psycopg2 driver. |
 | `AUTO_CREATE_TABLES` | `true` | Create tables on startup; set `false` in production and use Alembic |
 | `DB_POOL_SIZE` | `5` | SQLAlchemy pool size (PostgreSQL) |
 | `DB_POOL_RECYCLE_SECONDS` | `280` | Recycle connections before Neon's idle timeout |
@@ -173,7 +173,7 @@ as non-LLM output.
 ```dotenv
 ENVIRONMENT=production
 JWT_SECRET_KEY=<48+ random chars>
-DATABASE_URL=postgresql://...?...sslmode=require
+DATABASE_URL=postgresql+psycopg2://...?...sslmode=require
 AUTO_CREATE_TABLES=false
 CORS_ORIGINS=https://<app>.streamlit.app
 ALLOWED_HOSTS=<service>.onrender.com
