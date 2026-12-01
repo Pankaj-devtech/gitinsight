@@ -86,9 +86,11 @@ Termination is idempotent: repeating it on an expired session does not fail.
 - **Startup** (`CLEANUP_ON_STARTUP=true`): every session row that was in flight or ready is marked
   expired with reason `backend_restart`, its workspace is purged, the in-memory registry is cleared,
   and orphan directories are removed. This is why a Render free instance sleeping and waking up
-  invalidates sessions — by design.
+  invalidates sessions — by design. This maintenance runs in a background task after the ASGI
+  lifespan yields, so a slow or temporarily unavailable database never delays uvicorn binding to
+  Render's `$PORT`.
 - **Shutdown** (`CLEANUP_ON_SHUTDOWN=true`): live sessions are expired with reason
-  `backend_shutdown` and workspaces are purged before the process exits.
+  `backend_shutdown` and workspaces are purged before the process exits (also off the event loop).
 
 Because the in-memory index cannot survive a restart, marking sessions expired is the honest
 behaviour: it prevents the UI from believing a dead session is usable.
