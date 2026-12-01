@@ -7,7 +7,7 @@ citations, estimate commit impact, run a code-health report and review pull requ
 Built to run at **$0**: Streamlit Community Cloud + Render free + Neon free PostgreSQL, with an
 optional free Groq/Gemini key. No paid API, host or database is required.
 
-![status](https://img.shields.io/badge/backend%20tests-90%20passed-22c58b)
+![status](https://img.shields.io/badge/backend%20tests-93%20passed-22c58b)
 ![status](https://img.shields.io/badge/frontend%20tests-12%20passed-22c58b)
 
 ## Highlights

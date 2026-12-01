@@ -120,6 +120,45 @@ def _run_cleanup() -> dict[str, int]:
         db.close()
 
 
+def _startup_maintenance() -> dict[str, int]:
+    """Restart cleanup / orphan scan. Runs off the event loop, after startup yields."""
+    settings = get_settings()
+    db = get_session_factory()()
+    try:
+        if settings.cleanup_on_startup:
+            cleaned = manager.cleanup_all(db, reason="backend_restart")
+            if cleaned:
+                logger.info("startup cleanup invalidated %s session(s)", cleaned)
+            return {"invalidated": cleaned}
+        orphans = manager.scan_orphans(db)
+        if orphans:
+            logger.info("startup orphan scan removed %s workspace(s)", orphans)
+        return {"orphans": orphans}
+    finally:
+        db.close()
+
+
+def _shutdown_cleanup() -> int:
+    db = get_session_factory()()
+    try:
+        cleaned = manager.cleanup_all(db, reason="backend_shutdown")
+        if cleaned:
+            logger.info("shutdown cleanup invalidated %s session(s)", cleaned)
+        return cleaned
+    finally:
+        db.close()
+
+
+async def _run_startup_maintenance() -> None:
+    """Never let a slow or unavailable database keep the HTTP server from binding."""
+    try:
+        await asyncio.to_thread(_startup_maintenance)
+    except asyncio.CancelledError:
+        raise
+    except Exception:
+        logger.exception("startup maintenance failed")
+
+
 async def _cleanup_loop(interval: int) -> None:
     while True:
         await asyncio.sleep(interval)
@@ -136,20 +175,16 @@ async def _cleanup_loop(interval: int) -> None:
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     settings = get_settings()
+    # Schema creation is essential when explicitly enabled, so it stays in the startup path.
+    # Render uses Alembic (AUTO_CREATE_TABLES=false), so this is normally skipped.
     if settings.auto_create_tables:
-        init_db()
+        await asyncio.to_thread(init_db)
 
-    startup_db = get_session_factory()()
-    try:
-        if settings.cleanup_on_startup:
-            cleaned = manager.cleanup_all(startup_db, reason="backend_restart")
-            if cleaned:
-                logger.info("startup cleanup invalidated %s session(s)", cleaned)
-        else:
-            manager.scan_orphans(startup_db)
-    finally:
-        startup_db.close()
-
+    # Restart cleanup touches the database and temporary filesystem. It is maintenance, not a
+    # prerequisite for accepting requests, so it must never delay socket binding.
+    maintenance_task = asyncio.create_task(
+        _run_startup_maintenance(), name="gitinsight-startup-maintenance"
+    )
     cleanup_task = asyncio.create_task(
         _cleanup_loop(settings.cleanup_interval_seconds), name="gitinsight-cleanup"
     )
@@ -157,17 +192,26 @@ async def lifespan(app: FastAPI):
         yield
     finally:
         cleanup_task.cancel()
+        if maintenance_task.done():
+            try:
+                maintenance_task.result()
+            except Exception:  # already logged by _run_startup_maintenance
+                pass
+        else:
+            maintenance_task.cancel()
         try:
             await cleanup_task
         except asyncio.CancelledError:
             pass
 
-        shutdown_db = get_session_factory()()
         try:
             if settings.cleanup_on_shutdown:
-                manager.cleanup_all(shutdown_db, reason="backend_shutdown")
+                await asyncio.to_thread(_shutdown_cleanup)
+        except asyncio.CancelledError:
+            raise
+        except Exception:
+            logger.exception("shutdown cleanup failed")
         finally:
-            shutdown_db.close()
             job_runner.shutdown(wait=False)
         logger.info("GitInsight backend stopped")
 
